@@ -173,7 +173,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     <section>
       <h2>3. 巡迴順序（由上至下）</h2>
-      <p class="help">可拖曳調整順序。加入時預設只勾選該圖的 MVP／Boss 作為目標。</p>
+      <p class="help">可拖曳調整順序。每站可微調怪物目標（預設該圖 MVP／Boss 為主攻）。</p>
       <div class="route-list" id="routeList"></div>
       <div class="actions">
         <button class="secondary" onclick="clearRoute()">清空巡迴</button>
@@ -183,10 +183,28 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   </div>
 
   <section>
+    <h2>逃生設定（選填）</h2>
+    <p class="help">套用到產生的配置。組隊時可搭配帳號櫃保留原低血量設定。</p>
+    <div class="row">
+      <label><input type="checkbox" id="escapeLowHp" checked> 低血量自動飛走</label>
+      <label>HP 低於 <input type="number" id="escapeHpPct" value="30" min="5" max="80" style="width:60px"> %</label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="escapeSiege" checked> 被召喚怪／小怪圍毆時飛走</label>
+      <label><input type="checkbox" id="escapeAvoidMvp"> 主動避開 MVP（非目標時）</label>
+    </div>
+    <div class="row">
+      <label>額外避開怪物名稱（逗號分隔，選填）
+        <input id="escapeDanger" type="text" placeholder="例：狂暴螞后,死靈" style="min-width:240px">
+      </label>
+    </div>
+  </section>
+
+  <section>
     <h2>4. 產生與下載</h2>
     <div class="actions">
       <button onclick="preview()">預覽 JSON</button>
-      <button onclick="download()">下載配置 JSON</button>
+      <button onclick="download()">下載配置（超過12站會產生多份）</button>
       <button class="secondary" onclick="copyJson()">複製到剪貼簿</button>
     </div>
     <p class="status" id="status"></p>
@@ -197,8 +215,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     <h2>使用說明</h2>
     <ul class="help" style="margin:0; padding-left:18px;">
       <li>本工具專注於「純巡迴 MVP 配置」，產生的 JSON 可匯入 ro-idle.app 的掛機設定或帳號櫃工具。</li>
-      <li>官方地圖輪替模式：最多 12 張地圖單份配置；超過時會自動串接（本簡易版以單份為主，建議控制在 12 站內）。</li>
-      <li>加入地圖時預設將該圖的 MVP／Boss 設為目標（主攻）。</li>
+      <li>官方地圖輪替：單份最多 12 站；超過時自動分組串接（每組獨立配置，可分別匯入或依序切換）。</li>
+      <li>每站可微調怪物目標（主攻／一般／順路／忽略），預設該圖 MVP／Boss 為主攻。</li>
+      <li>支援基本逃生設定（低血量飛走、圍毆逃生、避開指定怪）。</li>
       <li>資料來源基於原專案的地圖目錄（約 68 張含 MVP／Boss 的地圖）。</li>
     </ul>
   </section>
@@ -212,7 +231,7 @@ function loadMaps() {
 }
 
 let selected = new Set();
-let route = []; // {id, name, region, mvps}
+let route = [];
 
 function toggleTheme() {
   document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? '' : 'dark';
@@ -266,7 +285,7 @@ function addSelected() {
   selected.forEach(id => {
     if (!route.find(r => r.id === id)) {
       const m = MAPS.find(x => x.id === id);
-      if (m) route.push({...m});
+      if (m) route.push({...m, rules: {}});
     }
   });
   selected.clear();
@@ -277,21 +296,35 @@ function renderRoute() {
   const list = document.getElementById('routeList');
   list.innerHTML = '';
   route.forEach((r, i) => {
+    if (!r.rules) r.rules = {};
+    r.mvps.forEach(name => { if (!(name in r.rules)) r.rules[name] = 'primary'; });
     const div = document.createElement('div');
     div.className = 'route-item';
     div.draggable = true;
     div.dataset.index = i;
+    const monsterControls = r.mvps.map(name => {
+      const role = r.rules[name] || 'primary';
+      const safeName = name.replace(/'/g, "\\'");
+      return `<div style="margin-top:4px;font-size:12px">
+        <strong>${name}</strong>
+        <select onchange="setRule(${i}, '${safeName}', this.value)" style="margin-left:6px;padding:2px 4px">
+          <option value="primary" ${role==='primary'?'selected':''}>★ 主攻</option>
+          <option value="normal" ${role==='normal'?'selected':''}>一般</option>
+          <option value="pass" ${role==='pass'?'selected':''}>順路</option>
+          <option value="ignore" ${role==='ignore'?'selected':''}>忽略</option>
+        </select>
+      </div>`;
+    }).join('');
     div.innerHTML = `
       <span class="order">${String(i+1).padStart(2,'0')}</span>
       <div style="flex:1">
         <strong>${r.name}</strong> <span class="region">${r.region}</span>
-        <div class="mvp">${r.mvps.join('、')}</div>
+        ${monsterControls}
       </div>
       <button class="secondary" style="padding:2px 6px;font-size:12px" onclick="removeRoute(${i})">移除</button>`;
     list.appendChild(div);
   });
   document.getElementById('routeCount').textContent = `${route.length} 站`;
-  // simple drag reorder
   let dragIndex = null;
   list.querySelectorAll('.route-item').forEach(el => {
     el.addEventListener('dragstart', e => { dragIndex = +el.dataset.index; });
@@ -307,6 +340,9 @@ function renderRoute() {
     });
   });
 }
+function setRule(idx, name, role) {
+  if (route[idx]) route[idx].rules[name] = role;
+}
 function removeRoute(i) {
   route.splice(i, 1);
   renderRoute();
@@ -316,14 +352,14 @@ function clearRoute() {
   renderRoute();
 }
 
-function buildConfig() {
+function buildConfig(segment = route, segmentIndex = 0, total = 1) {
   const interval = +document.getElementById('interval').value;
   const leaveAfterMvp = document.getElementById('leaveAfterMvp').checked;
   const skipMvpDown = document.getElementById('skipMvpDown').checked;
   const stayForMvpMin = +document.getElementById('stayForMvpMin').value;
   const bossWaitMin = +document.getElementById('bossWaitMin').value;
 
-  const maps = route.map(r => r.id);
+  const maps = segment.map(r => r.id);
   const mapRotation = {
     enabled: true,
     maps,
@@ -336,47 +372,92 @@ function buildConfig() {
     bossWaitMin
   };
 
-  // Basic monster targets: all MVPs on the selected maps
-  const targets = [];
-  route.forEach(r => {
-    // In real catalog monsters have numeric ids; here we just mark by name for simplicity.
-    // Full version would use the original monster ids. For pure MVP rotation the map list is the key.
-    r.mvps.forEach(name => targets.push({map: r.id, name, role: 'primary'}));
+  const monsterRules = [];
+  segment.forEach(r => {
+    Object.entries(r.rules || {}).forEach(([name, role]) => {
+      if (role !== 'ignore') {
+        monsterRules.push({ map: r.id, name, role });
+      }
+    });
   });
 
+  const escape = {
+    lowHp: document.getElementById('escapeLowHp')?.checked ?? true,
+    hpPct: +(document.getElementById('escapeHpPct')?.value || 30),
+    siege: document.getElementById('escapeSiege')?.checked ?? true,
+    avoidMvp: document.getElementById('escapeAvoidMvp')?.checked ?? false,
+    dangerMonsters: (document.getElementById('escapeDanger')?.value || '')
+      .split(/[,，]/).map(s => s.trim()).filter(Boolean)
+  };
+
+  const suffix = total > 1 ? `-第${segmentIndex+1}組` : '';
   return {
     format: "ro-idle-autoconfig",
     version: 1,
-    name: `MVP巡迴-${new Date().toISOString().slice(0,10)}`,
+    name: `MVP巡迴${suffix}-${new Date().toISOString().slice(0,10)}`,
     mapRotation,
-    notes: "由純淨版巡迴MVP配置產生器產生。建議在 ro-idle.app 或帳號櫃中進一步微調怪物規則與逃生設定。",
-    routePreview: route.map((r,i) => `${i+1}. ${r.name}（${r.mvps.join('、')}）`)
+    monsterRules,
+    escape,
+    notes: "由純淨版巡迴MVP配置產生器產生（含怪物規則與逃生設定）。超過12站已自動分組。",
+    routePreview: segment.map((r,i) => `${i+1}. ${r.name}（${Object.entries(r.rules||{}).filter(([,role])=>role!=='ignore').map(([n,role])=>n+(role==='primary'?'★':'')).join('、')}）`)
   };
+}
+
+function buildAllConfigs() {
+  const MAX = 12;
+  if (route.length <= MAX) return [buildConfig(route, 0, 1)];
+  const groups = [];
+  for (let i = 0; i < route.length; i += MAX) {
+    groups.push(route.slice(i, i + MAX));
+  }
+  return groups.map((g, idx) => buildConfig(g, idx, groups.length));
 }
 
 function preview() {
   if (!route.length) { alert('請先加入至少一張地圖'); return; }
-  const cfg = buildConfig();
+  const configs = buildAllConfigs();
   const pre = document.getElementById('preview');
-  pre.textContent = JSON.stringify(cfg, null, 2);
+  pre.textContent = configs.length === 1
+    ? JSON.stringify(configs[0], null, 2)
+    : configs.map((c,i) => `===== 配置 ${i+1}/${configs.length} =====\n` + JSON.stringify(c, null, 2)).join('\n\n');
   pre.style.display = 'block';
-  document.getElementById('status').textContent = '已產生預覽';
+  document.getElementById('status').textContent = configs.length > 1
+    ? `已產生 ${configs.length} 份配置（超過 12 站自動分組）`
+    : '已產生預覽';
 }
 function download() {
   if (!route.length) { alert('請先加入至少一張地圖'); return; }
-  const cfg = buildConfig();
-  const blob = new Blob([JSON.stringify(cfg, null, 2)], {type: 'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `mvp-rotation-${Date.now()}.ro-idle.json`;
-  a.click();
-  document.getElementById('status').textContent = '已下載配置檔';
+  const configs = buildAllConfigs();
+  if (configs.length === 1) {
+    const blob = new Blob([JSON.stringify(configs[0], null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `mvp-rotation-${Date.now()}.ro-idle.json`;
+    a.click();
+    document.getElementById('status').textContent = '已下載配置檔';
+  } else {
+    configs.forEach((cfg, i) => {
+      setTimeout(() => {
+        const blob = new Blob([JSON.stringify(cfg, null, 2)], {type: 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `mvp-rotation-part${i+1}-of-${configs.length}.ro-idle.json`;
+        a.click();
+      }, i * 400);
+    });
+    document.getElementById('status').textContent = `已觸發下載 ${configs.length} 份配置檔`;
+  }
 }
 function copyJson() {
   if (!route.length) { alert('請先加入至少一張地圖'); return; }
-  const cfg = buildConfig();
-  navigator.clipboard.writeText(JSON.stringify(cfg, null, 2)).then(() => {
-    document.getElementById('status').textContent = '已複製到剪貼簿';
+  const configs = buildAllConfigs();
+  const text = configs.length === 1
+    ? JSON.stringify(configs[0], null, 2)
+    : configs.map((c,i) => `===== 配置 ${i+1}/${configs.length} =====\n` + JSON.stringify(c, null, 2)).join('\n\n');
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('status').textContent = configs.length > 1
+      ? `已複製 ${configs.length} 份配置到剪貼簿`
+      : '已複製到剪貼簿';
   });
 }
 
