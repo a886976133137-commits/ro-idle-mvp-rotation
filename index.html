@@ -8147,8 +8147,11 @@ function renderRouteTimingCard() {
   kpis.className = "timing-kpis";
   head.append(headTitle, kpis);
 
-  const body = element("div", "");
+  const body = element("details", "");
   body.className = "timing-body";
+  const summary = element("summary", "展開巡迴時間估算與怪物重生分析");
+  summary.style.cssText = "cursor:pointer;padding:8px 0;font-weight:600;color:var(--accent,#0969da)";
+  body.append(summary);
 
   const controls = element("div", "");
   controls.className = "timing-controls";
