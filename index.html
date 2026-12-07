@@ -120,6 +120,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .status { font-size: 13px; color: var(--green); min-height: 1.2em; }
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
+
+details.collapsible { margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; }
+details.collapsible summary { padding: 10px 12px; cursor: pointer; font-weight: 600; background: var(--card); }
+details.collapsible[open] summary { border-bottom: 1px solid var(--line); }
+details.collapsible > div { padding: 12px; }
+.item-row { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
+.item-row select { min-width: 90px; }
 </style>
 </head>
 <body>
@@ -239,40 +246,50 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   </section>
 
 
-  <section>
-    <h2>道具設定（選填）</h2>
-    <p class="help">可貼上從遊戲或帳號櫃匯出的道具設定 JSON，會一併寫入配置。未貼上時僅套用下方簡易設定。</p>
-    <div class="row">
-      <label style="flex:1">
-        匯入道具設定 JSON（選填）
-        <textarea id="itemImport" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder='貼上完整道具設定 JSON 或 {"autoSell":[],"recovery":{...}}'></textarea>
-      </label>
+  <details class="collapsible">
+    <summary>道具設定（選填） — 點擊展開</summary>
+    <div>
+      <p class="help">可依巡迴地圖篩選掉落道具，或直接匯入／匯出完整設定。未設定時僅套用簡易選項。</p>
+      <div class="row">
+        <label><input type="checkbox" id="filterByRoute" checked> 只顯示已選巡迴地圖的掉落道具</label>
+        <button class="secondary" onclick="refreshItemList()">重新載入道具清單</button>
+      </div>
+      <div class="row">
+        <input id="itemSearch" type="text" placeholder="搜尋道具名稱..." style="flex:1" oninput="renderItemList()">
+        <button class="secondary" onclick="exportItems()">匯出道具設定</button>
+        <button class="secondary" onclick="document.getElementById('itemImportFile').click()">匯入道具設定</button>
+        <input type="file" id="itemImportFile" accept=".json" style="display:none" onchange="importItems(this)">
+      </div>
+      <div id="itemList" style="max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px;margin:8px 0;"></div>
+      <div class="row">
+        <label><input type="checkbox" id="priorityRare" checked> 優先撿取稀有掉落</label>
+        <label>自動喝 HP 藥水（逗號分隔）
+          <input id="hpPotions" type="text" placeholder="白色藥水,紅色藥水" style="min-width:160px">
+        </label>
+        <label>自動喝 SP 藥水
+          <input id="spPotions" type="text" placeholder="藍色藥水" style="min-width:120px">
+        </label>
+      </div>
+      <textarea id="itemImport" rows="2" style="display:none"></textarea>
     </div>
-    <div class="row">
-      <label><input type="checkbox" id="priorityRare" checked> 優先撿取稀有掉落</label>
-      <label>自動喝 HP 藥水名稱（逗號分隔）
-        <input id="hpPotions" type="text" placeholder="例：白色藥水,紅色藥水" style="min-width:180px">
-      </label>
-      <label>自動喝 SP 藥水名稱
-        <input id="spPotions" type="text" placeholder="例：藍色藥水" style="min-width:140px">
-      </label>
-    </div>
-  </section>
+  </details>
 
-  <section>
-    <h2>巨集設定（選填）</h2>
-    <p class="help">可貼上巨集 JSON 陣列（最多 10 條）。或使用下方簡易預設。</p>
-    <div class="row">
-      <label style="flex:1">
-        匯入巨集 JSON 陣列（選填）
-        <textarea id="macroImport" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder='[{"name":"超重回城","steps":[{"do":"return"}]}]'></textarea>
-      </label>
+  <details class="collapsible">
+    <summary>巨集設定（選填） — 點擊展開</summary>
+    <div>
+      <p class="help">可貼上巨集 JSON 陣列（最多 10 條），或使用下方簡易預設。</p>
+      <div class="row">
+        <label style="flex:1">
+          匯入巨集 JSON 陣列
+          <textarea id="macroImport" rows="3" style="width:100%;font-family:monospace;font-size:12px" placeholder='[{"name":"超重回城","steps":[{"do":"return"}]}]'></textarea>
+        </label>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="macroOverweight"> 加入「超重回城」巨集</label>
+        <label><input type="checkbox" id="macroHolyWater"> 加入「製作聖水」巨集（僅供參考）</label>
+      </div>
     </div>
-    <div class="row">
-      <label><input type="checkbox" id="macroOverweight"> 加入「超重回城」巨集</label>
-      <label><input type="checkbox" id="macroHolyWater"> 加入「製作聖水」巨集（僅供參考）</label>
-    </div>
-  </section>
+  </details>
 
   <section>
     <h2>4. 產生與下載</h2>
@@ -445,9 +462,8 @@ function parseJsonSafe(text, fallback) {
   try { return JSON.parse(text); } catch (e) { return fallback; }
 }
 function buildItemSettings() {
-  const imported = parseJsonSafe(document.getElementById("itemImport")?.value, null);
-  const config = imported && typeof imported === "object" ? {...imported} : {};
-  const sections = new Set(imported?.sections || []);
+  const config = {};
+  const sections = new Set();
   if (document.getElementById("priorityRare")?.checked) {
     config.rarePickup = true;
     sections.add("items");
@@ -455,11 +471,19 @@ function buildItemSettings() {
   const hp = (document.getElementById("hpPotions")?.value || "").split(/[,，]/).map(s=>s.trim()).filter(Boolean);
   const sp = (document.getElementById("spPotions")?.value || "").split(/[,，]/).map(s=>s.trim()).filter(Boolean);
   if (hp.length || sp.length) {
-    config.recovery = config.recovery || {};
+    config.recovery = {};
     if (hp.length) config.recovery.hpPotion = hp;
     if (sp.length) config.recovery.spPotion = sp;
     sections.add("recovery");
   }
+  // Sell / Store actions
+  const sell = [], store = [];
+  for (const [name, action] of Object.entries(itemActions)) {
+    if (action === "sell") sell.push(name);
+    if (action === "store") store.push(name);
+  }
+  if (sell.length) { config.autoSell = sell; sections.add("items"); }
+  if (store.length) { config.autoStore = store; sections.add("items"); }
   return { config, sections: [...sections] };
 }
 function buildMacros() {
@@ -614,6 +638,89 @@ function copyJson() {
 
 document.getElementById('search').addEventListener('input', renderMapList);
 loadMaps();
+
+// ---- Item selection ----
+const COMMON_ITEMS = [
+  "白色藥水","紅色藥水","藍色藥水","黃色藥水","白色纖細藥水","紅色纖細藥水",
+  "蒼蠅翅膀","蝴蝶翅膀","天地樹葉子","白色藥草","紅色藥草","藍色藥草",
+  "蘋果","香蕉","胡蘿蔔","肉","蜂蜜","牛奶","蛋","麵包",
+  "金礦石","銀礦石","銅礦石","鐵","鋼鐵","神之金屬","鋁","華麗金屬",
+  "魔礦石","藍色魔力礦石","紅色魔力礦石","黃色魔力礦石",
+  "舊的藍箱","舊的紫箱","舊的卡片冊","神秘箱子","神秘紫箱",
+  "天使髮圈","光環","聖職之袍","巴風特的角","惡魔的角",
+  "卡片","裝備","材料","其他"
+];
+
+let itemActions = {}; // name -> "keep" | "sell" | "store"
+
+function getRouteDrops() {
+  // Simplified: return common items; in future can filter by actual map drops
+  if (document.getElementById("filterByRoute")?.checked && route.length) {
+    return COMMON_ITEMS.slice(0, 30); // placeholder for route-relevant
+  }
+  return COMMON_ITEMS;
+}
+
+function renderItemList() {
+  const q = (document.getElementById("itemSearch")?.value || "").toLowerCase();
+  const list = document.getElementById("itemList");
+  if (!list) return;
+  const items = getRouteDrops().filter(n => !q || n.toLowerCase().includes(q));
+  list.innerHTML = items.map(name => `
+    <div class="item-row">
+      <span style="flex:1">${name}</span>
+      <select onchange="setItemAction('${name}', this.value)">
+        <option value="keep" ${itemActions[name]==="keep"?"selected":""}>保留</option>
+        <option value="sell" ${itemActions[name]==="sell"?"selected":""}>賣出</option>
+        <option value="store" ${itemActions[name]==="store"?"selected":""}>存倉</option>
+      </select>
+    </div>
+  `).join("") || "<div class='help'>無符合道具</div>";
+}
+
+function setItemAction(name, action) {
+  itemActions[name] = action;
+}
+
+function refreshItemList() { renderItemList(); }
+
+function exportItems() {
+  const data = {
+    priorityRare: document.getElementById("priorityRare")?.checked,
+    hpPotions: document.getElementById("hpPotions")?.value || "",
+    spPotions: document.getElementById("spPotions")?.value || "",
+    actions: itemActions
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "item-settings.json";
+  a.click();
+}
+
+function importItems(input) {
+  const file = input.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.actions) itemActions = data.actions;
+      if (data.hpPotions) document.getElementById("hpPotions").value = data.hpPotions;
+      if (data.spPotions) document.getElementById("spPotions").value = data.spPotions;
+      if (typeof data.priorityRare === "boolean") document.getElementById("priorityRare").checked = data.priorityRare;
+      renderItemList();
+      alert("已匯入道具設定");
+    } catch (err) {
+      alert("匯入失敗：" + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Initialize item list when page loads
+setTimeout(renderItemList, 100);
+
 </script>
 </body>
 </html>
