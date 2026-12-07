@@ -1,707 +1,373 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RO Idle 巡迴 MVP 配置產生器</title>
+<title>巡迴配置產生器 · RO 放置仙境</title>
 <style>
 :root {
-  --bg: #f4f7fb;
-  --paper: #ffffff;
-  --ink: #1e2833;
-  --dim: #5a6775;
-  --line: #dde3ea;
-  --accent: #2f6fad;
-  --accent-soft: #e8f1fa;
-  --gold: #c8922a;
-  --green: #2e8b57;
-  --danger: #c45050;
-  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  --bg: #f4f6f8; --card: #fff; --line: #e1e4e8; --text: #1f2328;
+  --accent: #0969da; --gold: #b08800; --dim: #656d76; --danger: #cf222e;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1419;
-    --paper: #1a222c;
-    --ink: #e6edf3;
-    --dim: #9aa6b2;
-    --line: #2c3844;
-    --accent: #4d9de0;
-    --accent-soft: #1e3348;
-    --gold: #e0b14a;
-    --green: #4caf7d;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  line-height: 1.5;
-}
-.wrap {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 16px 12px 40px;
-}
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--gold);
-}
-h1 { margin: 0; font-size: 20px; }
-h1 small { font-weight: 400; color: var(--dim); font-size: 14px; }
-section {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px;
-  margin-bottom: 14px;
-}
-h2 { margin: 0 0 10px; font-size: 16px; }
-.help { color: var(--dim); font-size: 13px; margin: 0 0 10px; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-label { font-size: 13px; }
-input, select, button, textarea {
-  font: inherit;
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-}
-button {
-  cursor: pointer;
-  background: var(--accent);
-  color: white;
-  border: none;
-}
+body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 12px; }
+.container { max-width: 720px; margin: 0 auto; }
+h1 { font-size: 20px; margin: 0 0 12px; }
+section, details { background: var(--card); border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--line); }
+h2 { font-size: 16px; margin: 0 0 8px; }
+.help { color: var(--dim); font-size: 13px; margin: 4px 0 10px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+button { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 14px; }
 button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
-button.secondary.active { background: #ffffff; color: #111111; border-color: #ffffff; font-weight: 700; }
+button.secondary.active { background: #fff; color: #111; border-color: #fff; font-weight: 700; }
 button.danger { background: var(--danger); }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.search { flex: 1; min-width: 200px; }
-.map-list, .route-list {
-  max-height: 360px;
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 4px;
-}
-.map-item, .route-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px;
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
+input, select, textarea { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 14px; }
+.map-list, .route-list { max-height: 420px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.map-item, .route-item { padding: 10px; border-bottom: 1px solid var(--line); }
 .map-item:last-child, .route-item:last-child { border-bottom: none; }
-.map-item label { flex: 1; cursor: pointer; }
-.mvp { color: var(--gold); font-weight: 600; }
+.tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-left: 4px; }
+.tag.mvp { background: #fff3cd; color: #856404; }
+.tag.boss { background: #e9ecef; color: #495057; }
 .region { color: var(--dim); font-size: 12px; }
-.route-item { cursor: grab; }
-.route-item .order { min-width: 24px; font-weight: 700; color: var(--accent); }
-.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.preview {
-  background: #0d1117;
-  color: #c9d1d9;
-  padding: 12px;
-  border-radius: 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  white-space: pre-wrap;
-  max-height: 320px;
-  overflow: auto;
-}
-.status { font-size: 13px; color: var(--green); min-height: 1.2em; }
-.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-@media (max-width: 800px) { .grid-2 { grid-template-columns: 1fr; } }
-
-details.collapsible { margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; }
-details.collapsible summary { padding: 10px 12px; cursor: pointer; font-weight: 600; background: var(--card); }
-details.collapsible[open] summary { border-bottom: 1px solid var(--line); }
-details.collapsible > div { padding: 12px; }
-.item-row { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-size: 13px; }
-.item-row select { min-width: 90px; }
+.station-num { background: #fff3cd; color: #856404; font-weight: 700; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; margin-right: 8px; }
+.item-row { display: flex; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.item-row:last-child { border-bottom: none; }
+details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.badge { background: #ddf4ff; color: #0969da; font-size: 11px; padding: 2px 6px; border-radius: 4px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>巡迴 MVP 配置產生器 <small>RO 放置仙境 · 純淨版</small></h1>
-    <div>
-      <button class="secondary" onclick="toggleTheme()">深色／淺色</button>
-    </div>
-  </header>
+<div class="container">
+  <h1>巡迴配置產生器</h1>
 
   <section>
-    <h2>1. 輪替設定</h2>
-    <p class="help">對應 ro-idle.app 原生 mapRotation。建議使用官方地圖輪替（免換圖 Buff、支援打倒 MVP 後提前換圖）。</p>
+    <h2>戰鬥與巡迴設定</h2>
     <div class="row">
-      <label>輪替間隔
-        <select id="interval">
-          <option value="5">5 分鐘</option>
-          <option value="10" selected>10 分鐘</option>
-          <option value="15">15 分鐘</option>
-          <option value="30">30 分鐘</option>
-          <option value="60">60 分鐘</option>
-        </select>
-      </label>
-      <label><input type="checkbox" id="leaveAfterMvp" checked> 打倒 MVP 就換下一張</label>
-      <label><input type="checkbox" id="skipMvpDown" checked> MVP 重生中的地圖直接跳過</label>
+      <button class="secondary active" onclick="setMode('official')">官方地圖輪替</button>
+      <button class="secondary" onclick="setMode('macro')">傳統巨集巡迴</button>
     </div>
     <div class="row">
-      <label>MVP 還活著時最多再等
-        <input type="number" id="stayForMvpMin" value="10" min="1" max="120" style="width:70px"> 分鐘
-      </label>
-      <label>等打完 MVP 最多再等
-        <input type="number" id="bossWaitMin" value="10" min="0" max="60" style="width:70px"> 分鐘
-      </label>
-    </div>
-  </section>
-
-
-  <section>
-    <h2>組隊模式</h2>
-    <p class="help">帶隊角色開啟地圖輪替；協助／輔助角色固定第 1 站、關閉自身輪替並跟隨隊長。</p>
-    <div class="row">
-      <label>角色用途
-        <select id="partyMode">
-          <option value="leader">帶隊角色</option>
-          <option value="assist">協助角色</option>
-          <option value="support">輔助角色</option>
-        </select>
-      </label>
-      <label>隊伍總人數（含自己）
+      <label>隊伍總人數
         <select id="partySize">
-          <option value="1">1 人（單人）</option>
+          <option value="1">單人</option>
           <option value="2">2 人</option>
-          <option value="3">3 人</option>
           <option value="4">4 人</option>
-          <option value="5">5 人</option>
           <option value="6">6 人</option>
-          <option value="8">8 人</option>
-          <option value="12">12 人</option>
+          <option value="12" selected>12 人</option>
         </select>
       </label>
     </div>
     <div class="row">
-      <label><input type="checkbox" id="partyAssist" checked> 啟用組隊協助（partyAssist）</label>
-      <label><input type="checkbox" id="partyAssistSkipEscape" checked> 組隊時跳過部分逃生判斷</label>
-    </div>
-  </section>
-
-  <div class="grid-2">
-    <section>
-      <h2>2. 選擇地圖（含 MVP／Boss）</h2>
-      <div class="row">
-        <input class="search" id="search" type="search" placeholder="搜尋地圖名稱、地區或怪物名稱…">
-      </div>
-      <div class="row" style="margin-bottom:8px;">
-        <button class="secondary" onclick="setFilter('all')">全部</button>
-        <button class="secondary" onclick="setFilter('mvp')">只顯示 MVP</button>
-        <button class="secondary" onclick="setFilter('boss')">只顯示 Boss</button>
-        <button class="secondary" onclick="selectAllVisible()">全選可見</button>
-        <button class="secondary" onclick="clearSelection()">清除勾選</button>
-      </div>
-      <div class="map-list" id="mapList"></div>
-      <div class="actions">
-        <button onclick="addSelected()">加入巡迴（已勾選）</button>
-        <span class="status" id="selCount"></span>
-      </div>
-    </section>
-
-    <section>
-      <h2>3. 巡迴順序（由上至下）</h2>
-      <p class="help">可拖曳調整順序。加入時預設只勾選該圖的 MVP／Boss 作為目標。</p>
-      <div class="route-list" id="routeList"></div>
-      <div class="actions">
-        <button class="secondary" onclick="clearRoute()">清空巡迴</button>
-        <span class="status" id="routeCount"></span>
-      </div>
-    </section>
-  </div>
-
-  
-  <section>
-    <h2>逃生設定（選填）</h2>
-    <p class="help">套用到產生的配置。組隊時可搭配帳號櫃保留原低血量設定。</p>
-    <div class="row">
-      <label><input type="checkbox" id="escapeLowHp" checked> 低血量自動飛走</label>
-      <label>HP 低於 <input type="number" id="escapeHpPct" value="30" min="5" max="80" style="width:60px"> %</label>
-    </div>
-    <div class="row">
-      <label><input type="checkbox" id="escapeSiege" checked> 被召喚怪／小怪圍毆時飛走</label>
-      <label><input type="checkbox" id="escapeAvoidMvp"> 主動避開 MVP（非目標時）</label>
-    </div>
-    <div class="row">
-      <label>額外避開怪物名稱（逗號分隔，選填）
-        <input id="escapeDanger" type="text" placeholder="例：狂暴蟻后,死靈" style="min-width:240px">
+      <label>預設每站停留
+        <select id="interval">
+          <option value="5">5 分</option>
+          <option value="10">10 分</option>
+          <option value="15" selected>15 分</option>
+          <option value="30">30 分</option>
+          <option value="60">60 分</option>
+        </select>
       </label>
     </div>
+    <div class="row">
+      <label><input type="checkbox" id="waitMvp" checked> 時間到了還在打 MVP，等打完再換，最多再等
+        <input type="number" id="waitMvpMin" value="10" min="0" max="60" style="width:50px"> 分鐘
+      </label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="leaveAfterMvp" checked> 打倒這張圖的 MVP 就換下一張</label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="stayIfAlive" checked> MVP 還活著就留下來打，最多再等
+        <input type="number" id="stayMin" value="10" min="0" max="60" style="width:50px"> 分鐘
+      </label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="skipRespawn" checked> MVP 還在重生的地圖直接跳過</label>
+    </div>
   </section>
 
+  <section>
+    <h2>組隊角色</h2>
+    <div class="row">
+      <button class="secondary active" onclick="setRole('leader')">帶隊角色</button>
+      <button class="secondary" onclick="setRole('assist')">協助角色</button>
+      <button class="secondary" onclick="setRole('support')">輔助角色</button>
+    </div>
+    <p class="help" id="roleDesc">優先打勾選的王，負責帶隊換圖。</p>
+    <details>
+      <summary>怪物控制與選怪條件</summary>
+      <div style="margin-top:8px">
+        <label><input type="checkbox" id="customRules" checked> 啟用自訂攻擊、逃生與選怪規則</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div style="flex:1;border:1px solid var(--line);border-radius:8px;padding:8px">
+          <strong>勾選的怪物</strong>
+          <div class="row">攻擊方式
+            <select id="selectedAttack">
+              <option value="priority">優先打</option>
+              <option value="normal">一般</option>
+              <option value="react">被打才還手</option>
+            </select>
+          </div>
+          <div class="row">逃生時機
+            <select id="selectedEscape">
+              <option value="none">不逃</option>
+              <option value="see">看到就逃</option>
+              <option value="lowhp">低血量逃</option>
+            </select>
+          </div>
+        </div>
+        <div style="flex:1;border:1px solid var(--line);border-radius:8px;padding:8px">
+          <strong>小怪與未勾選的 Boss</strong>
+          <div class="row">攻擊方式
+            <select id="otherAttack">
+              <option value="react">被打才還手</option>
+              <option value="priority">優先打</option>
+              <option value="ignore">忽略</option>
+            </select>
+          </div>
+          <div class="row">逃生時機
+            <select id="otherEscape">
+              <option value="none">不逃</option>
+              <option value="see">看到就逃</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
 
-  <details class="collapsible">
-    <summary>道具設定（選填） — 點擊展開</summary>
-    <div>
-      <p class="help">可依巡迴地圖篩選掉落道具，或直接匯入／匯出完整設定。未設定時僅套用簡易選項。</p>
+  <section>
+    <h2>地圖與巡迴路線</h2>
+    <div class="row">
+      <input id="search" type="search" placeholder="搜尋地圖、MVP / Boss 或小怪" style="flex:1" oninput="renderMaps()">
+    </div>
+    <div class="row">
+      <button class="secondary active" onclick="setFilter('mvp')">只顯示有 MVP 的地圖</button>
+      <button class="secondary" onclick="setFilter('boss')">只顯示 Boss</button>
+      <button class="secondary" onclick="setFilter('all')">全部</button>
+    </div>
+    <div class="map-list" id="mapList"></div>
+    <div class="row" style="margin-top:8px">
+      <button onclick="addSelected()">加入巡迴</button>
+      <span id="selCount" class="help">已勾選 0 張</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>巡迴順序（由上至下）</h2>
+    <div class="route-list" id="routeList"></div>
+    <div class="row" style="margin-top:8px">
+      <button class="secondary" onclick="clearRoute()">清空巡迴</button>
+      <span id="routeCount" class="help">0 站</span>
+    </div>
+  </section>
+
+  <details>
+    <summary>掉落物篩選（選填）</summary>
+    <div style="margin-top:8px">
       <div class="row">
-        <label><input type="checkbox" id="filterByRoute" checked> 只顯示已選巡迴地圖的掉落道具</label>
-        <button class="secondary" onclick="refreshItemList()">重新載入道具清單</button>
+        <label><input type="checkbox" id="filterByRoute" checked> 只顯示巡迴地圖的掉落</label>
+        <button class="secondary" onclick="renderItems()">重新載入</button>
       </div>
       <div class="row">
-        <input id="itemSearch" type="text" placeholder="搜尋道具名稱..." style="flex:1" oninput="renderItemList()">
-        <button class="secondary" onclick="exportItems()">匯出道具設定</button>
-        <button class="secondary" onclick="document.getElementById('itemImportFile').click()">匯入道具設定</button>
-        <input type="file" id="itemImportFile" accept=".json" style="display:none" onchange="importItems(this)">
+        <input id="itemSearch" type="text" placeholder="道具名稱或 ID" style="flex:1" oninput="renderItems()">
+        <select id="itemCategory" onchange="renderItems()">
+          <option value="all">全部種類</option>
+          <option value="material">材料</option>
+          <option value="card">卡片</option>
+          <option value="equip">裝備</option>
+          <option value="consumable">消耗品</option>
+        </select>
       </div>
-      <div id="itemList" style="max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px;margin:8px 0;"></div>
-      <div class="row">
-        <label><input type="checkbox" id="priorityRare" checked> 優先撿取稀有掉落</label>
-        <label>自動喝 HP 藥水（逗號分隔）
-          <input id="hpPotions" type="text" placeholder="白色藥水,紅色藥水" style="min-width:160px">
-        </label>
-        <label>自動喝 SP 藥水
-          <input id="spPotions" type="text" placeholder="藍色藥水" style="min-width:120px">
-        </label>
+      <div id="itemList" style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="secondary" onclick="exportItems()">下載道具設定 JSON</button>
+        <button class="secondary" onclick="document.getElementById('itemFile').click()">匯入</button>
+        <input type="file" id="itemFile" accept=".json" style="display:none" onchange="importItems(this)">
       </div>
-      <textarea id="itemImport" rows="2" style="display:none"></textarea>
     </div>
   </details>
 
-  <details class="collapsible">
-    <summary>巨集設定（選填） — 點擊展開</summary>
-    <div>
-      <p class="help">可貼上巨集 JSON 陣列（最多 10 條），或使用下方簡易預設。</p>
+  <details>
+    <summary>自訂巨集（選填）</summary>
+    <div style="margin-top:8px">
+      <textarea id="macroJson" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder='[{"name":"超重回城","steps":[{"do":"return"}]}]'></textarea>
       <div class="row">
-        <label style="flex:1">
-          匯入巨集 JSON 陣列
-          <textarea id="macroImport" rows="3" style="width:100%;font-family:monospace;font-size:12px" placeholder='[{"name":"超重回城","steps":[{"do":"return"}]}]'></textarea>
-        </label>
-      </div>
-      <div class="row">
-        <label><input type="checkbox" id="macroOverweight"> 加入「超重回城」巨集</label>
-        <label><input type="checkbox" id="macroHolyWater"> 加入「製作聖水」巨集（僅供參考）</label>
+        <label><input type="checkbox" id="macroOverweight"> 加入超重回城</label>
+        <label><input type="checkbox" id="macroHolyWater"> 加入製作聖水</label>
       </div>
     </div>
   </details>
 
   <section>
-    <h2>4. 產生與下載</h2>
-    <div class="actions">
-      <button onclick="preview()">預覽 JSON</button>
-      <button onclick="download()">下載配置（超過12站會產生多份）</button>
-      <button class="secondary" onclick="copyJson()">複製到剪貼簿</button>
+    <h2>分享 / 匯入</h2>
+    <div class="row">
+      <button onclick="downloadConfig()">匯出配置檔案</button>
+      <button class="secondary" onclick="copyConfig()">複製配置 JSON</button>
     </div>
     <p class="status" id="status"></p>
-    <pre class="preview" id="preview" style="display:none;"></pre>
-  </section>
-
-  <section>
-    <h2>使用說明</h2>
-    <ul class="help" style="margin:0; padding-left:18px;">
-      <li>完整支援官方地圖輪替、怪物個別規則、組隊模式（帶隊／協助／輔助）、道具設定匯入、巨集設定。</li>
-      <li>官方地圖輪替：單份最多 12 站；超過時自動分組串接。</li>
-      <li>組隊時：帶隊角色開啟輪替；協助／輔助角色固定第 1 站並跟隨。</li>
-      <li>可匯入遊戲匯出的道具設定與巨集 JSON，會一併寫入最終配置。</li>
-      <li>資料來源基於原專案的地圖目錄。</li>
-    </ul>
   </section>
 </div>
 
 <script>
-const MAPS = [{"id": "abbey02", "name": "無名島修道院 地下1樓", "region": "無名島", "mvps": ["墮落大神官 悉潘"], "type": "mvp"}, {"id": "abbey03", "name": "無名島修道院 地下2樓", "region": "無名島", "mvps": ["詛咒蠅"], "type": "mvp"}, {"id": "abyss_03", "name": "毀葛深淵湖水 地下洞穴 3樓", "region": "毀葛", "mvps": ["三頭龍", "迪塔勒泰晤勒斯"], "type": "mvp"}, {"id": "alde_dun04", "name": "艾爾帕蘭鐘塔 地下 4樓", "region": "艾爾帕蘭", "mvps": ["行刑者", "弒神者", "獸牙怪"], "type": "boss"}, {"id": "ama_dun03", "name": "天津町 地下神舍", "region": "天津町", "mvps": ["元靈武士"], "type": "mvp"}, {"id": "anthell01", "name": "夢羅克螞蟻地獄密穴 1樓", "region": "夢羅克", "mvps": ["狂暴蟻后"], "type": "mvp"}, {"id": "anthell02", "name": "夢羅克螞蟻地獄密穴 2樓", "region": "夢羅克", "mvps": ["蟻后"], "type": "mvp"}, {"id": "ayo_dun02", "name": "哎喲泰雅 古神殿內部", "region": "哎喲泰雅", "mvps": ["嗒妮小姐"], "type": "mvp"}, {"id": "beach_dun", "name": "克魔島西邊洞穴加露", "region": "克魔島", "mvps": ["塔奧群卡"], "type": "mvp"}, {"id": "c_tower4", "name": "艾爾帕蘭鐘塔 地上4樓", "region": "艾爾帕蘭", "mvps": ["行刑者"], "type": "boss"}, {"id": "cmd_fild03", "name": "克魔島基乃依沼澤地", "region": "克魔島", "mvps": ["半龍人", "蛙王"], "type": "boss"}, {"id": "cmd_fild08", "name": "要塞都市 山特樂曼東區", "region": "克魔島", "mvps": ["獅鷲獸"], "type": "boss"}, {"id": "ein_dun02", "name": "艾音貝赫礦山 2樓", "region": "艾音布羅克／艾音貝赫", "mvps": ["RSX-0806"], "type": "mvp"}, {"id": "gef_dun01", "name": "吉芬地下密穴 2樓", "region": "吉芬", "mvps": ["獸牙怪", "德古拉男爵"], "type": "mvp"}, {"id": "gef_dun02", "name": "吉芬地下密穴 3樓", "region": "吉芬", "mvps": ["死靈"], "type": "mvp"}, {"id": "gef_fild01", "name": "吉芬原野 01", "region": "吉芬", "mvps": ["蛙王"], "type": "boss"}, {"id": "gef_fild02", "name": "吉芬原野 02", "region": "吉芬", "mvps": ["獸人英雄"], "type": "mvp"}, {"id": "gef_fild10", "name": "獸人村", "region": "吉芬", "mvps": ["獸人酋長"], "type": "mvp"}, {"id": "gef_fild14", "name": "西邊 獸人村", "region": "吉芬", "mvps": ["獸人英雄"], "type": "mvp"}, {"id": "gl_cas01", "name": "克雷斯特漢姆古城 1樓", "region": "克雷斯特漢姆古城", "mvps": ["獸牙怪"], "type": "boss"}, {"id": "gl_cas02", "name": "克雷斯特漢姆古城 2樓", "region": "克雷斯特漢姆古城", "mvps": ["凱美拉", "弒神者", "獸牙怪"], "type": "boss"}, {"id": "gl_church", "name": "克雷斯特漢姆古城 修道院", "region": "克雷斯特漢姆古城", "mvps": ["迷幻之王"], "type": "mvp"}, {"id": "gl_chyard", "name": "克雷斯特漢姆古城 地下公墓", "region": "克雷斯特漢姆古城", "mvps": ["黑暗之王"], "type": "mvp"}, {"id": "gl_knt02", "name": "克雷斯特漢姆古城 騎士團 2樓", "region": "克雷斯特漢姆古城", "mvps": ["弒神者"], "type": "boss"}, {"id": "gon_dun03", "name": "崑崙武陵道院", "region": "崑崙", "mvps": ["墨蛇君"], "type": "mvp"}, {"id": "hu_fild05", "name": "毀葛深淵湖水", "region": "毀葛", "mvps": ["半龍人"], "type": "boss"}, {"id": "in_sphinx5", "name": "夢羅克人面獅身像 地下 5樓", "region": "夢羅克", "mvps": ["法老王"], "type": "mvp"}, {"id": "jupe_core", "name": "優配擂斯中心部", "region": "優配擂斯", "mvps": ["貝思波"], "type": "mvp"}, {"id": "kh_dun02", "name": "機械娃娃工廠 2樓", "region": "里希塔樂鎮周邊", "mvps": ["齊爾-D-01"], "type": "mvp"}, {"id": "lhz_dun01", "name": "活體實驗研究所 地下1樓", "region": "里希塔樂鎮周邊", "mvps": ["雙子星-S58"], "type": "mvp"}, {"id": "lhz_dun02", "name": "活體實驗研究所 地下 2樓", "region": "里希塔樂鎮周邊", "mvps": ["雙子星-S58", "闇●劍士 賽尼亞"], "type": "mvp"}, {"id": "lhz_dun03", "name": "活體實驗研究所 地下 3樓", "region": "里希塔樂鎮周邊", "mvps": ["騎士領主 賽依連", "神工匠 哈沃得", "十字刺客 艾勒梅斯", "神射手 迪文", "神官 瑪嘉雷特", "超魔導師 凱特莉娜", "騎士領主 賽依連", "十字刺客 艾勒梅斯", "神工匠 哈沃得", "神官 瑪嘉雷特", "神射手 迪文", "超魔導師 凱特莉娜"], "type": "mvp"}, {"id": "lou_dun03", "name": "龍之城審良宮", "region": "龍之城", "mvps": ["白素貞"], "type": "mvp"}, {"id": "man_fild03", "name": "魔怒克原野 03", "region": "魔怒克", "mvps": ["硬石猛瑪"], "type": "mvp"}, {"id": "mjolnir_04", "name": "妙勒妙勒尼山脈北區 04", "region": "妙勒妙勒尼山脈", "mvps": ["蜂后"], "type": "mvp"}, {"id": "moc_fild03", "name": "蘇克拉特沙漠 03", "region": "夢羅克", "mvps": ["流浪之狼"], "type": "boss"}, {"id": "moc_fild17", "name": "蘇克拉特沙漠 17", "region": "夢羅克", "mvps": ["皮里恩"], "type": "mvp"}, {"id": "moc_fild18", "name": "蘇克拉特沙漠 18", "region": "夢羅克", "mvps": ["龍蠅"], "type": "boss"}, {"id": "moc_pryd04", "name": "夢羅克金字塔 4樓", "region": "夢羅克", "mvps": ["俄塞里斯"], "type": "mvp"}, {"id": "moc_pryd06", "name": "夢羅克金字塔 地下 2樓", "region": "夢羅克", "mvps": ["古埃及王"], "type": "mvp"}, {"id": "mosk_dun03", "name": "莫斯科森林最深處", "region": "莫斯科", "mvps": ["青冠龍"], "type": "mvp"}, {"id": "nif_fild02", "name": "尼芙菲姆 鬼峽谷", "region": "尼芙菲姆", "mvps": ["死靈騎士"], "type": "mvp"}, {"id": "odin_tem02", "name": "毀葛奧丁神殿南區", "region": "毀葛", "mvps": ["褐方體惡魔", "黑方體惡魔", "巴基力 蘭特克力斯"], "type": "boss"}, {"id": "odin_tem03", "name": "毀葛奧丁神殿北區", "region": "毀葛", "mvps": ["褐方體惡魔", "褐方體惡魔（召喚）", "黑方體惡魔", "黑方體惡魔（召喚）", "巴基力 蘭特克力斯", "蘭特克力斯"], "type": "boss"}, {"id": "pay_dun04", "name": "斐揚洞穴 5樓(廢村)", "region": "斐揚", "mvps": ["月夜貓", "狂暴月夜貓"], "type": "mvp"}, {"id": "pay_fild04", "name": "蘇克拉特沙漠 04", "region": "斐揚", "mvps": ["幽靈波利", "波利之王", "天使波利", "惡魔波利"], "type": "boss"}, {"id": "pay_fild11", "name": "斐揚森林 11", "region": "斐揚", "mvps": ["虎王"], "type": "mvp"}, {"id": "prt_fild02", "name": "普隆德拉原野 02", "region": "普隆德拉", "mvps": ["藍瘋兔"], "type": "boss"}, {"id": "prt_maze01", "name": "普隆德拉迷宮森林 1樓", "region": "普隆德拉", "mvps": ["流浪之狼"], "type": "boss"}, {"id": "prt_maze03", "name": "普隆德拉迷宮森林 3樓", "region": "普隆德拉", "mvps": ["幽靈波利", "流浪之狼", "藍瘋兔", "波利之王", "巴風特"], "type": "mvp"}, {"id": "prt_sewb4", "name": "普隆德拉地下水道 4樓", "region": "普隆德拉", "mvps": ["黃金蟲"], "type": "mvp"}, {"id": "ra_fild01", "name": "拉赫 阿巫敦拉草原 01", "region": "拉赫", "mvps": ["獅鷲獸"], "type": "boss"}, {"id": "ra_fild02", "name": "拉赫歐茲峽谷 02", "region": "拉赫", "mvps": ["阿特羅斯"], "type": "mvp"}, {"id": "ra_fild03", "name": "拉赫 伊達平原 03", "region": "拉赫", "mvps": ["阿特羅斯"], "type": "mvp"}, {"id": "ra_fild04", "name": "拉赫 阿巫敦拉草原 04", "region": "拉赫", "mvps": ["阿特羅斯"], "type": "mvp"}, {"id": "ra_san05", "name": "拉赫神殿聖域二樓中區", "region": "拉赫", "mvps": ["幽暗夢魘"], "type": "mvp"}, {"id": "thor_v01", "name": "菲音斯 托爾火山洞穴 1樓", "region": "菲音斯", "mvps": ["劍士監護人魔物", "弓箭手監護人魔物", "火蜥蝪", "漂流浪人"], "type": "boss"}, {"id": "thor_v02", "name": "菲音斯 托爾火山洞穴 2樓", "region": "菲音斯", "mvps": ["火蜥蝪", "劍士監護人魔物", "弓箭手監護人魔物"], "type": "boss"}, {"id": "thor_v03", "name": "菲音斯 托爾火山洞穴 3樓", "region": "菲音斯", "mvps": ["火蜥蝪", "劍士監護人魔物", "弓箭手監護人魔物", "漂流浪人", "伊夫利特"], "type": "mvp"}, {"id": "treasure02", "name": "艾爾貝塔沈船 2樓", "region": "艾爾貝塔", "mvps": ["幽靈波利", "海盜之王"], "type": "mvp"}, {"id": "tur_dun04", "name": "舊良宮", "region": "烏龜島", "mvps": ["烏龜將軍"], "type": "mvp"}, {"id": "um_fild03", "name": "汶巴拉卡拉拉森林", "region": "汶巴拉", "mvps": ["獅鷲獸"], "type": "boss"}, {"id": "xmas_dun01", "name": "薑餅城玩具工廠倉庫", "region": "薑餅城", "mvps": ["波利之王", "天使波利"], "type": "boss"}, {"id": "xmas_dun02", "name": "薑餅城玩具分類場", "region": "薑餅城", "mvps": ["冰暴騎士"], "type": "mvp"}, {"id": "xmas_fild01", "name": "薑餅城原野", "region": "薑餅城", "mvps": ["卡崙"], "type": "mvp"}, {"id": "yuno_fild03", "name": "爾邁斯 瀑雷德 03", "region": "朱諾", "mvps": ["天使波利", "惡魔波利"], "type": "boss"}, {"id": "yuno_fild04", "name": "爾邁斯 瀑雷德 04", "region": "朱諾", "mvps": ["波利之王"], "type": "boss"}, {"id": "yuno_fild05", "name": "爾邁斯 瀑雷德 05", "region": "朱諾", "mvps": ["聖天使波利"], "type": "boss"}];
+const MAPS = [{"id": "abbey02", "name": "無名島修道院 地下1樓", "region": "無名島", "monsters": [{"id": 1871, "name": "墮落大神官 悉潘", "kind": "mvp"}]}, {"id": "abbey03", "name": "無名島修道院 地下2樓", "region": "無名島", "monsters": [{"id": 1873, "name": "詛咒蠅", "kind": "boss"}]}, {"id": "abyss_03", "name": "毀葛深淵湖水 地下洞穴 3樓", "region": "毀葛", "monsters": [{"id": 1720, "name": "三頭龍", "kind": "boss"}, {"id": 1719, "name": "迪塔勒泰晤勒斯", "kind": "mvp"}]}, {"id": "alde_dun04", "name": "艾爾帕蘭鐘塔 地下 4樓", "region": "艾爾帕蘭", "monsters": [{"id": 1205, "name": "行刑者", "kind": "boss"}, {"id": 1203, "name": "弒神者", "kind": "boss"}, {"id": 1204, "name": "獸牙怪", "kind": "boss"}]}, {"id": "ama_dun03", "name": "天津町 地下神舍", "region": "天津町", "monsters": [{"id": 1492, "name": "元靈武士", "kind": "mvp"}]}, {"id": "anthell01", "name": "夢羅克螞蟻地獄密穴 1樓", "region": "夢羅克", "monsters": [{"id": 1289, "name": "狂暴蟻后", "kind": "boss"}]}, {"id": "anthell02", "name": "夢羅克螞蟻地獄密穴 2樓", "region": "夢羅克", "monsters": [{"id": 1147, "name": "蟻后", "kind": "mvp"}]}, {"id": "ayo_dun02", "name": "哎喲泰雅 古神殿內部", "region": "哎喲泰雅", "monsters": [{"id": 1688, "name": "嗒妮小姐", "kind": "mvp"}]}, {"id": "beach_dun", "name": "克魔島西邊洞穴加露", "region": "克魔島", "monsters": [{"id": 1583, "name": "塔奧群卡", "kind": "mvp"}]}, {"id": "c_tower4", "name": "艾爾帕蘭鐘塔 地上4樓", "region": "艾爾帕蘭", "monsters": [{"id": 1205, "name": "行刑者", "kind": "boss"}]}, {"id": "cmd_fild03", "name": "克魔島基乃依沼澤地", "region": "克魔島", "monsters": [{"id": 1262, "name": "半龍人", "kind": "boss"}, {"id": 1089, "name": "蛙王", "kind": "boss"}]}, {"id": "cmd_fild08", "name": "要塞都市 山特樂曼東區", "region": "克魔島", "monsters": [{"id": 1259, "name": "獅鷲獸", "kind": "boss"}]}, {"id": "ein_dun02", "name": "艾音貝赫礦山 2樓", "region": "艾音布羅克／艾音貝赫", "monsters": [{"id": 1623, "name": "RSX-0806", "kind": "mvp"}]}, {"id": "gef_dun01", "name": "吉芬地下密穴 2樓", "region": "吉芬", "monsters": [{"id": 1204, "name": "獸牙怪", "kind": "boss"}, {"id": 1389, "name": "德古拉男爵", "kind": "mvp"}]}, {"id": "gef_dun02", "name": "吉芬地下密穴 3樓", "region": "吉芬", "monsters": [{"id": 1046, "name": "死靈", "kind": "mvp"}]}, {"id": "gef_fild01", "name": "吉芬原野 01", "region": "吉芬", "monsters": [{"id": 1089, "name": "蛙王", "kind": "boss"}]}, {"id": "gef_fild02", "name": "吉芬原野 02", "region": "吉芬", "monsters": [{"id": 1087, "name": "獸人英雄", "kind": "mvp"}]}, {"id": "gef_fild10", "name": "獸人村", "region": "吉芬", "monsters": [{"id": 1190, "name": "獸人酋長", "kind": "mvp"}]}, {"id": "gef_fild14", "name": "西邊 獸人村", "region": "吉芬", "monsters": [{"id": 1087, "name": "獸人英雄", "kind": "mvp"}]}, {"id": "gl_cas01", "name": "克雷斯特漢姆古城 1樓", "region": "克雷斯特漢姆古城", "monsters": [{"id": 1204, "name": "獸牙怪", "kind": "boss"}]}, {"id": "gl_cas02", "name": "克雷斯特漢姆古城 2樓", "region": "克雷斯特漢姆古城", "monsters": [{"id": 1283, "name": "凱美拉", "kind": "boss"}, {"id": 1203, "name": "弒神者", "kind": "boss"}, {"id": 1204, "name": "獸牙怪", "kind": "boss"}]}, {"id": "gl_church", "name": "克雷斯特漢姆古城 修道院", "region": "克雷斯特漢姆古城", "monsters": [{"id": 1302, "name": "迷幻之王", "kind": "boss"}]}, {"id": "gl_chyard", "name": "克雷斯特漢姆古城 地下公墓", "region": "克雷斯特漢姆古城", "monsters": [{"id": 1272, "name": "黑暗之王", "kind": "mvp"}]}, {"id": "gl_knt02", "name": "克雷斯特漢姆古城 騎士團 2樓", "region": "克雷斯特漢姆古城", "monsters": [{"id": 1203, "name": "弒神者", "kind": "boss"}]}, {"id": "gon_dun03", "name": "崑崙武陵道院", "region": "崑崙", "monsters": [{"id": 1418, "name": "墨蛇君", "kind": "mvp"}]}, {"id": "hu_fild05", "name": "毀葛深淵湖水", "region": "毀葛", "monsters": [{"id": 1262, "name": "半龍人", "kind": "boss"}]}, {"id": "in_sphinx5", "name": "夢羅克人面獅身像 地下 5樓", "region": "夢羅克", "monsters": [{"id": 1157, "name": "法老王", "kind": "mvp"}]}, {"id": "jupe_core", "name": "優配擂斯中心部", "region": "優配擂斯", "monsters": [{"id": 1685, "name": "貝思波", "kind": "mvp"}]}, {"id": "kh_dun02", "name": "機械娃娃工廠 2樓", "region": "里希塔樂鎮周邊", "monsters": [{"id": 1734, "name": "齊爾-D-01", "kind": "mvp"}]}, {"id": "lhz_dun01", "name": "活體實驗研究所 地下1樓", "region": "里希塔樂鎮周邊", "monsters": [{"id": 1681, "name": "雙子星-S58", "kind": "boss"}]}, {"id": "lhz_dun02", "name": "活體實驗研究所 地下 2樓", "region": "里希塔樂鎮周邊", "monsters": [{"id": 1681, "name": "雙子星-S58", "kind": "boss"}, {"id": 1658, "name": "闇●劍士 賽尼亞", "kind": "mvp"}]}, {"id": "lhz_dun03", "name": "活體實驗研究所 地下 3樓", "region": "里希塔樂鎮周邊", "monsters": [{"id": 1640, "name": "騎士領主 賽依連", "kind": "boss"}, {"id": 1642, "name": "神工匠 哈沃得", "kind": "boss"}, {"id": 1641, "name": "十字刺客 艾勒梅斯", "kind": "boss"}, {"id": 1644, "name": "神射手 迪文", "kind": "boss"}, {"id": 1643, "name": "神官 瑪嘉雷特", "kind": "boss"}, {"id": 1645, "name": "超魔導師 凱特莉娜", "kind": "boss"}, {"id": 1646, "name": "騎士領主 賽依連", "kind": "mvp"}, {"id": 1647, "name": "十字刺客 艾勒梅斯", "kind": "mvp"}, {"id": 1648, "name": "神工匠 哈沃得", "kind": "mvp"}, {"id": 1649, "name": "神官 瑪嘉雷特", "kind": "mvp"}, {"id": 1650, "name": "神射手 迪文", "kind": "mvp"}, {"id": 1651, "name": "超魔導師 凱特莉娜", "kind": "mvp"}]}, {"id": "lou_dun03", "name": "龍之城審良宮", "region": "龍之城", "monsters": [{"id": 1630, "name": "白素貞", "kind": "mvp"}]}, {"id": "man_fild03", "name": "魔怒克原野 03", "region": "魔怒克", "monsters": [{"id": 1990, "name": "硬石猛瑪", "kind": "boss"}]}, {"id": "mjolnir_04", "name": "妙勒妙勒尼山脈北區 04", "region": "妙勒妙勒尼山脈", "monsters": [{"id": 1059, "name": "蜂后", "kind": "mvp"}]}, {"id": "moc_fild03", "name": "蘇克拉特沙漠 03", "region": "夢羅克", "monsters": [{"id": 1092, "name": "流浪之狼", "kind": "boss"}]}, {"id": "moc_fild17", "name": "蘇克拉特沙漠 17", "region": "夢羅克", "monsters": [{"id": 1159, "name": "皮里恩", "kind": "mvp"}]}, {"id": "moc_fild18", "name": "蘇克拉特沙漠 18", "region": "夢羅克", "monsters": [{"id": 1091, "name": "龍蠅", "kind": "boss"}]}, {"id": "moc_pryd04", "name": "夢羅克金字塔 4樓", "region": "夢羅克", "monsters": [{"id": 1038, "name": "俄塞里斯", "kind": "mvp"}]}, {"id": "moc_pryd06", "name": "夢羅克金字塔 地下 2樓", "region": "夢羅克", "monsters": [{"id": 1511, "name": "古埃及王", "kind": "mvp"}]}, {"id": "mosk_dun03", "name": "莫斯科森林最深處", "region": "莫斯科", "monsters": [{"id": 1885, "name": "青冠龍", "kind": "mvp"}]}, {"id": "nif_fild02", "name": "尼芙菲姆 鬼峽谷", "region": "尼芙菲姆", "monsters": [{"id": 1373, "name": "死靈騎士", "kind": "mvp"}]}, {"id": "odin_tem02", "name": "毀葛奧丁神殿南區", "region": "毀葛", "monsters": [{"id": 1754, "name": "褐方體惡魔", "kind": "boss"}, {"id": 1755, "name": "黑方體惡魔", "kind": "boss"}, {"id": 1765, "name": "巴基力 蘭特克力斯", "kind": "boss"}]}, {"id": "odin_tem03", "name": "毀葛奧丁神殿北區", "region": "毀葛", "monsters": [{"id": 1754, "name": "褐方體惡魔", "kind": "boss"}, {"id": 1763, "name": "褐方體惡魔（召喚）", "kind": "boss"}, {"id": 1755, "name": "黑方體惡魔", "kind": "boss"}, {"id": 1764, "name": "黑方體惡魔（召喚）", "kind": "boss"}, {"id": 1765, "name": "巴基力 蘭特克力斯", "kind": "boss"}, {"id": 1751, "name": "蘭特克力斯", "kind": "mvp"}]}, {"id": "pay_dun04", "name": "斐揚洞穴 5樓(廢村)", "region": "斐揚", "monsters": [{"id": 1150, "name": "月夜貓", "kind": "mvp"}, {"id": 1307, "name": "狂暴月夜貓", "kind": "boss"}]}, {"id": "pay_fild04", "name": "蘇克拉特沙漠 04", "region": "斐揚", "monsters": [{"id": 1120, "name": "幽靈波利", "kind": "boss"}, {"id": 1090, "name": "波利之王", "kind": "boss"}, {"id": 1096, "name": "天使波利", "kind": "boss"}, {"id": 1582, "name": "惡魔波利", "kind": "boss"}]}, {"id": "pay_fild11", "name": "斐揚森林 11", "region": "斐揚", "monsters": [{"id": 1115, "name": "虎王", "kind": "mvp"}]}, {"id": "prt_fild02", "name": "普隆德拉原野 02", "region": "普隆德拉", "monsters": [{"id": 1093, "name": "藍瘋兔", "kind": "boss"}]}, {"id": "prt_maze01", "name": "普隆德拉迷宮森林 1樓", "region": "普隆德拉", "monsters": [{"id": 1092, "name": "流浪之狼", "kind": "boss"}]}, {"id": "prt_maze03", "name": "普隆德拉迷宮森林 3樓", "region": "普隆德拉", "monsters": [{"id": 1120, "name": "幽靈波利", "kind": "boss"}, {"id": 1092, "name": "流浪之狼", "kind": "boss"}, {"id": 1093, "name": "藍瘋兔", "kind": "boss"}, {"id": 1090, "name": "波利之王", "kind": "boss"}, {"id": 1039, "name": "巴風特", "kind": "mvp"}]}, {"id": "prt_sewb4", "name": "普隆德拉地下水道 4樓", "region": "普隆德拉", "monsters": [{"id": 1086, "name": "黃金蟲", "kind": "mvp"}]}, {"id": "ra_fild01", "name": "拉赫 阿巫敦拉草原 01", "region": "拉赫", "monsters": [{"id": 1259, "name": "獅鷲獸", "kind": "boss"}]}, {"id": "ra_fild02", "name": "拉赫歐茲峽谷 02", "region": "拉赫", "monsters": [{"id": 1785, "name": "阿特羅斯", "kind": "mvp"}]}, {"id": "ra_fild03", "name": "拉赫 伊達平原 03", "region": "拉赫", "monsters": [{"id": 1785, "name": "阿特羅斯", "kind": "mvp"}]}, {"id": "ra_fild04", "name": "拉赫 阿巫敦拉草原 04", "region": "拉赫", "monsters": [{"id": 1785, "name": "阿特羅斯", "kind": "mvp"}]}, {"id": "ra_san05", "name": "拉赫神殿聖域二樓中區", "region": "拉赫", "monsters": [{"id": 1768, "name": "幽暗夢魘", "kind": "mvp"}]}, {"id": "thor_v01", "name": "菲音斯 托爾火山洞穴 1樓", "region": "菲音斯", "monsters": [{"id": 1829, "name": "劍士監護人魔物", "kind": "boss"}, {"id": 1830, "name": "弓箭手監護人魔物", "kind": "boss"}, {"id": 1831, "name": "火蜥蝪", "kind": "boss"}, {"id": 1839, "name": "漂流浪人", "kind": "boss"}]}, {"id": "thor_v02", "name": "菲音斯 托爾火山洞穴 2樓", "region": "菲音斯", "monsters": [{"id": 1831, "name": "火蜥蝪", "kind": "boss"}, {"id": 1829, "name": "劍士監護人魔物", "kind": "boss"}, {"id": 1830, "name": "弓箭手監護人魔物", "kind": "boss"}]}, {"id": "thor_v03", "name": "菲音斯 托爾火山洞穴 3樓", "region": "菲音斯", "monsters": [{"id": 1831, "name": "火蜥蝪", "kind": "boss"}, {"id": 1829, "name": "劍士監護人魔物", "kind": "boss"}, {"id": 1830, "name": "弓箭手監護人魔物", "kind": "boss"}, {"id": 1839, "name": "漂流浪人", "kind": "boss"}, {"id": 1832, "name": "伊夫利特", "kind": "mvp"}]}, {"id": "treasure02", "name": "艾爾貝塔沈船 2樓", "region": "艾爾貝塔", "monsters": [{"id": 1120, "name": "幽靈波利", "kind": "boss"}, {"id": 1112, "name": "海盜之王", "kind": "mvp"}]}, {"id": "tur_dun04", "name": "舊良宮", "region": "烏龜島", "monsters": [{"id": 1312, "name": "烏龜將軍", "kind": "mvp"}]}, {"id": "um_fild03", "name": "汶巴拉卡拉拉森林", "region": "汶巴拉", "monsters": [{"id": 1259, "name": "獅鷲獸", "kind": "boss"}]}, {"id": "xmas_dun01", "name": "薑餅城玩具工廠倉庫", "region": "薑餅城", "monsters": [{"id": 1090, "name": "波利之王", "kind": "boss"}, {"id": 1096, "name": "天使波利", "kind": "boss"}]}, {"id": "xmas_dun02", "name": "薑餅城玩具分類場", "region": "薑餅城", "monsters": [{"id": 1251, "name": "冰暴騎士", "kind": "mvp"}]}, {"id": "xmas_fild01", "name": "薑餅城原野", "region": "薑餅城", "monsters": [{"id": 1252, "name": "卡崙", "kind": "mvp"}]}, {"id": "yuno_fild03", "name": "爾邁斯 瀑雷德 03", "region": "朱諾", "monsters": [{"id": 1096, "name": "天使波利", "kind": "boss"}, {"id": 1582, "name": "惡魔波利", "kind": "boss"}]}, {"id": "yuno_fild04", "name": "爾邁斯 瀑雷德 04", "region": "朱諾", "monsters": [{"id": 1090, "name": "波利之王", "kind": "boss"}]}, {"id": "yuno_fild05", "name": "爾邁斯 瀑雷德 05", "region": "朱諾", "monsters": [{"id": 1388, "name": "聖天使波利", "kind": "boss"}]}];
+const ITEMS = [{"id": 730, "name": "1克拉鑽石", "category": "material", "price": 5000}, {"id": 731, "name": "2克拉鑽石", "category": "material", "price": 12500}, {"id": 732, "name": "3克拉鑽石", "category": "material", "price": 27500}, {"id": 7477, "name": "6等料理書", "category": "material", "price": 500}, {"id": 7478, "name": "7等料理書", "category": "material", "price": 500}, {"id": 7479, "name": "8等料理書", "category": "material", "price": 500}, {"id": 7480, "name": "9等料理書", "category": "material", "price": 500}, {"id": 7481, "name": "10等料理書", "category": "material", "price": 500}, {"id": 7144, "name": "一般藥水製作說明書", "category": "material", "price": 50000}, {"id": 7101, "name": "七彩大嘴鳥之羽", "category": "material", "price": 227}, {"id": 4161, "name": "七彩大嘴鳥卡片", "category": "card", "price": 10}, {"id": 4279, "name": "七彩地龍卡片", "category": "card", "price": 10}, {"id": 9035, "name": "七彩地龍寵物蛋", "category": "etc", "price": 10}, {"id": 4158, "name": "七彩飛龍卡片", "category": "card", "price": 10}, {"id": 4166, "name": "七彩夢魘卡片", "category": "card", "price": 10}, {"id": 9054, "name": "七彩夢魘寵物蛋", "category": "etc", "price": 10}, {"id": 4159, "name": "九尾狐卡片", "category": "card", "price": 10}, {"id": 5053, "name": "人面獅身帽", "category": "equipment", "price": 10}, {"id": 4199, "name": "人魚士兵卡片", "category": "card", "price": 10}, {"id": 950, "name": "人魚之心", "category": "material", "price": 132}, {"id": 1053, "name": "人魚之牙", "category": "material", "price": 274}, {"id": 4093, "name": "人魚卡片", "category": "card", "price": 10}, {"id": 1054, "name": "人魚嘴巴", "category": "material", "price": 500}, {"id": 4232, "name": "人蔘精卡片", "category": "card", "price": 10}, {"id": 2601, "name": "力量戒指", "category": "equipment", "price": 15000}, {"id": 2621, "name": "力量戒指", "category": "equipment", "price": 15000}, {"id": 13011, "name": "匕首", "category": "equipment", "price": 1500}, {"id": 1710, "name": "十字弓", "category": "equipment", "price": 8500}, {"id": 1711, "name": "十字弓", "category": "equipment", "price": 8500}, {"id": 1163, "name": "十字巨劍", "category": "equipment", "price": 37000}, {"id": 5036, "name": "十字架髮圈", "category": "equipment", "price": 10}, {"id": 1721, "name": "十字機弩", "category": "equipment", "price": 44500}, {"id": 2130, "name": "十字鋼盾", "category": "equipment", "price": 10}, {"id": 10005, "name": "三色假髮", "category": "material", "price": 10}, {"id": 6032, "name": "三角幼獅獸之角", "category": "material", "price": 250}, {"id": 1825, "name": "三角幼獅獸之角拳套", "category": "equipment", "price": 10}, {"id": 4453, "name": "三角幼獅獸卡片", "category": "card", "price": 10}, {"id": 2339, "name": "三角褲", "category": "equipment", "price": 500}, {"id": 705, "name": "三葉幸運草", "category": "material", "price": 5}, {"id": 4308, "name": "三葉蟲卡片", "category": "card", "price": 10}, {"id": 4337, "name": "三葉鐵甲蟲卡片", "category": "card", "price": 10}, {"id": 4384, "name": "三頭龍卡片", "category": "card", "price": 10}, {"id": 7443, "name": "三頭龍的頭", "category": "material", "price": 478}, {"id": 5048, "name": "上弦月髮夾", "category": "equipment", "price": 10}, {"id": 5042, "name": "丸子頭飾", "category": "equipment", "price": 10}, {"id": 958, "name": "亡者牙齒", "category": "material", "price": 195}, {"id": 957, "name": "亡者指甲", "category": "material", "price": 41}, {"id": 2274, "name": "亡者髮箍", "category": "equipment", "price": 10}, {"id": 934, "name": "亡者遺物", "category": "material", "price": 300}, {"id": 2218, "name": "口罩", "category": "equipment", "price": 150}, {"id": 1021, "name": "土人之角", "category": "material", "price": 146}, {"id": 4098, "name": "土人卡片", "category": "card", "price": 10}, {"id": 9019, "name": "土人寵物蛋", "category": "etc", "price": 10}, {"id": 4004, "name": "土波利卡片", "category": "card", "price": 10}, {"id": 9002, "name": "土波利寵物蛋", "category": "etc", "price": 10}, {"id": 4422, "name": "土狼卡片", "category": "card", "price": 10}, {"id": 4046, "name": "土撥鼠卡片", "category": "card", "price": 10}, {"id": 997, "name": "土靈原石", "category": "material", "price": 1500}, {"id": 2111, "name": "大天使之盾", "category": "equipment", "price": 64000}, {"id": 1732, "name": "大地之弓", "category": "equipment", "price": 10}, {"id": 1916, "name": "大地的吉他", "category": "equipment", "price": 10}, {"id": 1821, "name": "大地拳套", "category": "equipment", "price": 10}, {"id": 1967, "name": "大地鞭子", "category": "equipment", "price": 10}, {"id": 1564, "name": "大百科全書", "category": "equipment", "price": 10}, {"id": 2307, "name": "大衣", "category": "equipment", "price": 5000}, {"id": 2308, "name": "大衣", "category": "equipment", "price": 5000}, {"id": 1473, "name": "大巫師之杖", "category": "equipment", "price": 10}, {"id": 7433, "name": "大卷軸", "category": "material", "price": 2000}, {"id": 725, "name": "大紅寶石", "category": "material", "price": 3000}, {"id": 1222, "name": "大馬士革短劍", "category": "equipment", "price": 24500}, {"id": 1226, "name": "大馬士革短劍", "category": "equipment", "price": 24500}, {"id": 2276, "name": "大眼睛眼鏡", "category": "equipment", "price": 10}, {"id": 1925, "name": "大提琴", "category": "equipment", "price": 10}, {"id": 4074, "name": "大腳熊卡片", "category": "card", "price": 10}, {"id": 4031, "name": "大嘴鳥卡片", "category": "card", "price": 10}, {"id": 4007, "name": "大嘴鳥蛋卡片", "category": "card", "price": 10}, {"id": 9014, "name": "大嘴鳥寵物蛋", "category": "etc", "price": 10}, {"id": 1213, "name": "大駒短劍", "category": "equipment", "price": 7000}, {"id": 1214, "name": "大駒短劍", "category": "equipment", "price": 7000}, {"id": 1970, "name": "女王的鞭子", "category": "equipment", "price": 10}, {"id": 2005, "name": "女神之杖", "category": "equipment", "price": 10}, {"id": 5003, "name": "小丑帽", "category": "equipment", "price": 10}, {"id": 2262, "name": "小丑鼻子", "category": "equipment", "price": 10}, {"id": 4129, "name": "小巴風特卡片", "category": "card", "price": 10}, {"id": 9024, "name": "小巴風特寵物蛋", "category": "etc", "price": 10}, {"id": 4355, "name": "小妖精卡片", "category": "card", "price": 10}, {"id": 5118, "name": "小狗髮圈", "category": "equipment", "price": 10}, {"id": 4233, "name": "小花豹卡片", "category": "card", "price": 10}, {"id": 4373, "name": "小青卡片", "category": "card", "price": 10}, {"id": 6021, "name": "小紅高帽", "category": "material", "price": 216}, {"id": 7192, "name": "小風車手裏刀", "category": "material", "price": 80}, {"id": 7268, "name": "小鬼靈", "category": "material", "price": 605}, {"id": 539, "name": "小蛋糕", "category": "consumable", "price": 1500}, {"id": 4017, "name": "小野豬卡片", "category": "card", "price": 10}, {"id": 9009, "name": "小野豬寵物蛋", "category": "etc", "price": 10}, {"id": 4416, "name": "小雪獸卡片", "category": "card", "price": 10}, {"id": 4122, "name": "小惡魔卡片", "category": "card", "price": 10}, {"id": 1038, "name": "小惡魔角", "category": "material", "price": 264}, {"id": 1039, "name": "小惡魔翅膀", "category": "material", "price": 1000}, {"id": 5038, "name": "小惡魔帽", "category": "equipment", "price": 10}, {"id": 9023, "name": "小惡魔寵物蛋", "category": "etc", "price": 10}, {"id": 1901, "name": "小提琴", "category": "equipment", "price": 2000}, {"id": 7018, "name": "小樹枝", "category": "material", "price": 25}, {"id": 4008, "name": "小雞卡片", "category": "card", "price": 10}, {"id": 9005, "name": "小雞寵物蛋", "category": "etc", "price": 10}, {"id": 2256, "name": "山羊頭盔", "category": "equipment", "price": 10}, {"id": 5160, "name": "山羊頭盔", "category": "equipment", "price": 10}, {"id": 1701, "name": "弓", "category": "equipment", "price": 500}, {"id": 1702, "name": "弓", "category": "equipment", "price": 500}, {"id": 4428, "name": "弓箭手監護人怪物卡片", "category": "card", "price": 10}, {"id": 4157, "name": "弓箭哥布靈卡片", "category": "card", "price": 10}, {"id": 929, "name": "不死心臟", "category": "material", "price": 187}, {"id": 973, "name": "中和劑", "category": "material", "price": 400}, {"id": 1245, "name": "五指劍", "category": "equipment", "price": 20000}, {"id": 1246, "name": "五指劍", "category": "equipment", "price": 20000}, {"id": 4154, "name": "元宵童子卡片", "category": "card", "price": 10}, {"id": 4263, "name": "元靈武士卡片", "category": "card", "price": 10}, {"id": 5169, "name": "內人假面", "category": "equipment", "price": 15000}, {"id": 739, "name": "化妝品", "category": "material", "price": 5000}, {"id": 1242, "name": "反擊短劍", "category": "equipment", "price": 60000}, {"id": 607, "name": "天地樹果實", "category": "consumable", "price": 2500}, {"id": 1066, "name": "天地樹枝", "category": "material", "price": 1}, {"id": 608, "name": "天地樹芽", "category": "consumable", "price": 2500}, {"id": 610, "name": "天地樹葉子", "category": "consumable", "price": 2000}, {"id": 7141, "name": "天地樹露水", "category": "material", "price": 10000}, {"id": 2327, "name": "天衣 月舞", "category": "equipment", "price": 10}, {"id": 4173, "name": "天邪鬼卡片", "category": "card", "price": 10}, {"id": 2355, "name": "天使之守護", "category": "equipment", "price": 5000}, {"id": 5125, "name": "天使之吻", "category": "equipment", "price": 5000}, {"id": 2116, "name": "天使之保護", "category": "equipment", "price": 5000}, {"id": 2420, "name": "天使之降臨", "category": "equipment", "price": 5000}, {"id": 2521, "name": "天使之溫暖", "category": "equipment", "price": 5000}, {"id": 4054, "name": "天使波利卡片", "category": "card", "price": 10}, {"id": 5074, "name": "天使翅膀耳飾", "category": "equipment", "price": 10}, {"id": 2254, "name": "天使髮圈", "category": "equipment", "price": 10}, {"id": 5025, "name": "天使頭盔", "category": "equipment", "price": 10}, {"id": 4282, "name": "天狗卡片", "category": "card", "price": 10}, {"id": 7159, "name": "天狗的鼻子", "category": "material", "price": 200}, {"id": 5011, "name": "天線頭飾", "category": "equipment", "price": 10}, {"id": 1724, "name": "天龍之翼", "category": "equipment", "price": 10}, {"id": 1559, "name": "天龍的遺產", "category": "equipment", "price": 10}, {"id": 13001, "name": "天龍短劍", "category": "equipment", "price": 10}, {"id": 720, "name": "天藍寶石", "category": "material", "price": 3000}, {"id": 2201, "name": "太陽眼鏡", "category": "equipment", "price": 2500}, {"id": 2202, "name": "太陽眼鏡", "category": "equipment", "price": 2500}, {"id": 7169, "name": "太極盤", "category": "material", "price": 1400}, {"id": 7510, "name": "巴哈拉的花", "category": "material", "price": 100000}, {"id": 4147, "name": "巴風特卡片", "category": "card", "price": 10}, {"id": 750, "name": "巴風特娃娃", "category": "material", "price": 9000}, {"id": 4407, "name": "巴基力 蘭特克力斯卡片", "category": "card", "price": 10}, {"id": 2115, "name": "巴基力亞鋼盾", "category": "equipment", "price": 15000}, {"id": 2524, "name": "巴基力的斗篷", "category": "equipment", "price": 0}, {"id": 2421, "name": "巴基力的長靴", "category": "equipment", "price": 0}, {"id": 2357, "name": "巴基力的鎧甲", "category": "equipment", "price": 0}, {"id": 5171, "name": "巴基力頭具", "category": "equipment", "price": 50000}, {"id": 710, "name": "幻想花", "category": "material", "price": 500}, {"id": 7226, "name": "幻藥", "category": "material", "price": 1}, {"id": 1376, "name": "心破壞斧", "category": "equipment", "price": 10}, {"id": 659, "name": "心愛女人之回憶", "category": "etc", "price": 250}, {"id": 1601, "name": "手杖", "category": "equipment", "price": 25}, {"id": 1602, "name": "手杖", "category": "equipment", "price": 25}, {"id": 1041, "name": "手提燈", "category": "material", "price": 125}, {"id": 1098, "name": "手銬", "category": "material", "price": 329}, {"id": 2505, "name": "斗篷", "category": "equipment", "price": 16000}, {"id": 2506, "name": "斗篷", "category": "equipment", "price": 16000}, {"id": 2211, "name": "方頭巾", "category": "equipment", "price": 200}, {"id": 1119, "name": "日本刀", "category": "equipment", "price": 25500}, {"id": 1120, "name": "日本刀", "category": "equipment", "price": 25500}, {"id": 1513, "name": "日星錘", "category": "equipment", "price": 20500}, {"id": 1514, "name": "日星錘", "category": "equipment", "price": 20500}, {"id": 1558, "name": "日記本", "category": "equipment", "price": 750}, {"id": 6107, "name": "日落雞尾酒", "category": "material", "price": 10}, {"id": 4131, "name": "月夜貓卡片", "category": "card", "price": 10}, {"id": 1234, "name": "月靈短劍", "category": "equipment", "price": 10}, {"id": 4107, "name": "木乃伊犬卡片", "category": "card", "price": 10}, {"id": 4106, "name": "木乃伊卡片", "category": "card", "price": 10}, {"id": 7201, "name": "木塊", "category": "material", "price": 125}, {"id": 2328, "name": "木製鎧甲", "category": "equipment", "price": 2750}, {"id": 2329, "name": "木製鎧甲", "category": "equipment", "price": 2750}, {"id": 7196, "name": "木製護肩", "category": "material", "price": 115}, {"id": 1501, "name": "木錘", "category": "equipment", "price": 60}, {"id": 1502, "name": "木錘", "category": "equipment", "price": 60}, {"id": 914, "name": "毛", "category": "material", "price": 4}, {"id": 2311, "name": "毛皮大衣", "category": "equipment", "price": 10}, {"id": 5076, "name": "毛帽", "category": "equipment", "price": 10}, {"id": 5123, "name": "毛無邊帽", "category": "equipment", "price": 15000}, {"id": 7038, "name": "毛線", "category": "material", "price": 50}, {"id": 4055, "name": "水母卡片", "category": "card", "price": 10}, {"id": 12119, "name": "水抵抗藥", "category": "consumable", "price": 1}, {"id": 5037, "name": "水果皮帽", "category": "equipment", "price": 10}, {"id": 1129, "name": "水紋之劍", "category": "equipment", "price": 30000}, {"id": 7321, "name": "水晶碎片", "category": "material", "price": 276}, {"id": 747, "name": "水晶鏡子", "category": "material", "price": 7500}, {"id": 1630, "name": "水晶魔杖", "category": "equipment", "price": 10}, {"id": 1131, "name": "水靈之刀", "category": "equipment", "price": 10}, {"id": 1553, "name": "水靈之書", "category": "equipment", "price": 17500}, {"id": 5117, "name": "水靈玫瑰", "category": "equipment", "price": 10}, {"id": 995, "name": "水靈原石", "category": "material", "price": 1500}, {"id": 1754, "name": "水靈箭矢", "category": "ammo", "price": 1}, {"id": 12012, "name": "水靈箭矢筒", "category": "consumable", "price": 1}, {"id": 4319, "name": "水靈龜卡片", "category": "card", "price": 10}, {"id": 991, "name": "水靈礦石", "category": "material", "price": 500}, {"id": 4230, "name": "火忍西怒畢卡片", "category": "card", "price": 10}, {"id": 2654, "name": "火忍西怒畢的腰帶", "category": "equipment", "price": 10000}, {"id": 9044, "name": "火忍西怒畢寵物蛋", "category": "etc", "price": 10}, {"id": 12118, "name": "火抵抗藥", "category": "consumable", "price": 1}, {"id": 7035, "name": "火柴", "category": "material", "price": 50}, {"id": 14572, "name": "火珠", "category": "etc", "price": 0}, {"id": 697, "name": "火球術等級5", "category": "consumable", "price": 1000}, {"id": 4431, "name": "火鳥卡片", "category": "card", "price": 10}, {"id": 12374, "name": "火焰冰", "category": "etc", "price": 10}, {"id": 4215, "name": "火焰妖卡片", "category": "card", "price": 10}, {"id": 2678, "name": "火焰國王戒指", "category": "equipment", "price": 10}, {"id": 4439, "name": "火焰骷髏頭卡片", "category": "card", "price": 10}, {"id": 4331, "name": "火焰龜卡片", "category": "card", "price": 10}, {"id": 6114, "name": "火焰魔力礦石", "category": "material", "price": 500}, {"id": 7135, "name": "火煙瓶", "category": "material", "price": 100}, {"id": 7128, "name": "火煙瓶製作說明書", "category": "material", "price": 50000}, {"id": 7098, "name": "火種", "category": "material", "price": 319}, {"id": 4429, "name": "火蜥蝪卡片", "category": "card", "price": 10}, {"id": 1752, "name": "火箭矢", "category": "ammo", "price": 1}, {"id": 12008, "name": "火箭矢筒", "category": "consumable", "price": 1}, {"id": 690, "name": "火箭術等級3", "category": "consumable", "price": 500}, {"id": 691, "name": "火箭術等級5", "category": "consumable", "price": 1000}, {"id": 2279, "name": "火線頭飾", "category": "equipment", "price": 10}, {"id": 1965, "name": "火燄鞭子", "category": "equipment", "price": 10}, {"id": 7451, "name": "火龍的麟片", "category": "material", "price": 926}, {"id": 2344, "name": "火鱗鎧甲", "category": "equipment", "price": 68000}, {"id": 2345, "name": "火鱗鎧甲", "category": "equipment", "price": 68000}, {"id": 1471, "name": "火靈之矛", "category": "equipment", "price": 10}, {"id": 1555, "name": "火靈之書", "category": "equipment", "price": 17500}, {"id": 1133, "name": "火靈之劍", "category": "equipment", "price": 10}, {"id": 994, "name": "火靈原石", "category": "material", "price": 1500}, {"id": 1258, "name": "火靈拳刃", "category": "equipment", "price": 22500}, {"id": 990, "name": "火靈礦石", "category": "material", "price": 500}, {"id": 7162, "name": "片雲", "category": "material", "price": 195}, {"id": 13028, "name": "牙科刀", "category": "equipment", "price": 10}, {"id": 2248, "name": "牛仔帽", "category": "equipment", "price": 7500}, {"id": 519, "name": "牛奶", "category": "consumable", "price": 12}, {"id": 10001, "name": "牛角骨盔", "category": "material", "price": 10}, {"id": 7155, "name": "牛蛙之皮", "category": "material", "price": 140}, {"id": 4175, "name": "牛蛙卡片", "category": "card", "price": 10}, {"id": 941, "name": "牛鼻環", "category": "material", "price": 284}, {"id": 4292, "name": "犬妖弓箭手卡片", "category": "card", "price": 10}, {"id": 4091, "name": "犬妖卡片", "category": "card", "price": 10}, {"id": 1034, "name": "犬妖的毛", "category": "material", "price": 171}, {"id": 4291, "name": "犬妖首領卡片", "category": "card", "price": 10}, {"id": 2235, "name": "王冠", "category": "equipment", "price": 10}, {"id": 1068, "name": "世界樹枝", "category": "material", "price": 1}, {"id": 11003, "name": "世紀末卡普拉傳說1集", "category": "material", "price": 4000}, {"id": 952, "name": "仙人掌刺", "category": "material", "price": 41}, {"id": 550, "name": "仙貝", "category": "consumable", "price": 5}, {"id": 4391, "name": "代行刑者卡片", "category": "card", "price": 10}, {"id": 5032, "name": "出遊帽子", "category": "equipment", "price": 10}, {"id": 910, "name": "加勒結晶", "category": "material", "price": 20}, {"id": 1474, "name": "加野矛", "category": "equipment", "price": 10}, {"id": 553, "name": "包子", "category": "consumable", "price": 0}, {"id": 5023, "name": "包袱帽", "category": "equipment", "price": 10}, {"id": 4203, "name": "半龍人卡片", "category": "card", "price": 10}, {"id": 13002, "name": "卡卡普劍", "category": "equipment", "price": 10}, {"id": 4136, "name": "卡利斯格卡片", "category": "card", "price": 10}, {"id": 4061, "name": "卡那多斯卡片", "category": "card", "price": 10}, {"id": 4288, "name": "卡拉特小丑卡片", "category": "card", "price": 10}, {"id": 4153, "name": "卡拉蟹卡片", "category": "card", "price": 10}, {"id": 4065, "name": "卡浩卡片", "category": "card", "price": 10}, {"id": 1204, "name": "卡特短劍", "category": "equipment", "price": 625}, {"id": 1205, "name": "卡特短劍", "category": "equipment", "price": 625}, {"id": 972, "name": "卡勒波迪藥水", "category": "material", "price": 200}, {"id": 7036, "name": "卡崙之牙", "category": "material", "price": 50}, {"id": 4324, "name": "卡崙卡片", "category": "card", "price": 10}, {"id": 1815, "name": "卡崙的拳套", "category": "equipment", "price": 10}, {"id": 4323, "name": "卡崙寶寶卡片", "category": "card", "price": 10}, {"id": 1252, "name": "卡塔勒拳刃", "category": "equipment", "price": 20500}, {"id": 1253, "name": "卡塔勒拳刃", "category": "equipment", "price": 20500}, {"id": 5080, "name": "古代女王的王冠", "category": "equipment", "price": 10}, {"id": 1573, "name": "古老魔法書", "category": "equipment", "price": 10}, {"id": 4236, "name": "古埃及王卡片", "category": "card", "price": 10}, {"id": 13009, "name": "古錠劍", "category": "equipment", "price": 24000}, {"id": 4299, "name": "古鐘魔卡片", "category": "card", "price": 10}, {"id": 1006, "name": "古魔法書", "category": "material", "price": 1}, {"id": 6098, "name": "可口雪花", "category": "material", "price": 500}, {"id": 7182, "name": "可可", "category": "material", "price": 100}, {"id": 4226, "name": "史汀卡片", "category": "card", "price": 10}, {"id": 706, "name": "四葉幸運草", "category": "material", "price": 40000}, {"id": 4285, "name": "巧克猴卡片", "category": "card", "price": 10}, {"id": 1387, "name": "巨人斧", "category": "equipment", "price": 10}, {"id": 4303, "name": "巨大白幽靈卡片", "category": "card", "price": 10}, {"id": 5091, "name": "巨大的金鈴鐺", "category": "equipment", "price": 10}, {"id": 7168, "name": "巨大翅膀", "category": "material", "price": 307}, {"id": 6104, "name": "巨大雪勒結晶", "category": "material", "price": 500}, {"id": 7126, "name": "巨大傑勒比結晶", "category": "material", "price": 420}, {"id": 7198, "name": "巨大葉子", "category": "material", "price": 305}, {"id": 1168, "name": "巨大雙手劍", "category": "equipment", "price": 10}, {"id": 4072, "name": "巨石怪卡片", "category": "card", "price": 10}, {"id": 9053, "name": "巨石怪寵物蛋", "category": "etc", "price": 10}, {"id": 1351, "name": "巨斧", "category": "equipment", "price": 2700}, {"id": 1352, "name": "巨斧", "category": "equipment", "price": 2700}, {"id": 1239, "name": "巨毒短劍", "category": "equipment", "price": 10}, {"id": 7202, "name": "巨象甲蟲之螯", "category": "material", "price": 145}, {"id": 4307, "name": "巨象甲蟲卡片", "category": "card", "price": 10}, {"id": 7007, "name": "巨鼠指甲", "category": "material", "price": 374}, {"id": 7054, "name": "布里刊", "category": "material", "price": 373}, {"id": 12028, "name": "打雷的箱子", "category": "consumable", "price": 500}, {"id": 7094, "name": "未知的碎片", "category": "material", "price": 672}, {"id": 2614, "name": "永恆戒指", "category": "equipment", "price": 45000}, {"id": 748, "name": "永恆玫瑰", "category": "material", "price": 27500}, {"id": 7345, "name": "犯人的手鍊", "category": "material", "price": 362}, {"id": 7143, "name": "生化試管", "category": "material", "price": 2500}, {"id": 2509, "name": "生存斗篷", "category": "equipment", "price": 10000}, {"id": 1617, "name": "生存的魔杖", "category": "equipment", "price": 42500}, {"id": 1618, "name": "生存的魔杖", "category": "equipment", "price": 42500}, {"id": 7140, "name": "生命的種子", "category": "material", "price": 30000}, {"id": 544, "name": "生魚片", "category": "consumable", "price": 10}, {"id": 7317, "name": "生鏽的螺絲", "category": "material", "price": 267}, {"id": 7208, "name": "生鏽廚刀", "category": "material", "price": 890}, {"id": 982, "name": "白色染料", "category": "material", "price": 4000}, {"id": 7568, "name": "白色假面", "category": "material", "price": 530}, {"id": 736, "name": "白色盤子", "category": "material", "price": 500}, {"id": 504, "name": "白色藥水", "category": "consumable", "price": 600}, {"id": 509, "name": "白色藥草", "category": "consumable", "price": 60}, {"id": 547, "name": "白色纖細藥水", "category": "consumable", "price": 825}, {"id": 13404, "name": "白金半月劍", "category": "equipment", "price": 10}, {"id": 4102, "name": "白幽靈卡片", "category": "card", "price": 10}, {"id": 9045, "name": "白幽靈寵物蛋", "category": "etc", "price": 10}, {"id": 4372, "name": "白素貞卡片", "category": "card", "price": 10}, {"id": 13014, "name": "白骨劍", "category": "equipment", "price": 10}, {"id": 13015, "name": "白骨劍", "category": "equipment", "price": 10}, {"id": 7292, "name": "白雲母", "category": "material", "price": 1500}, {"id": 4028, "name": "白鼠卡片", "category": "card", "price": 10}, {"id": 4043, "name": "白蟻卡片", "category": "card", "price": 10}, {"id": 2241, "name": "白鬍鬚", "category": "equipment", "price": 2500}, {"id": 727, "name": "白寶石", "category": "material", "price": 3000}, {"id": 4121, "name": "皮里恩卡片", "category": "card", "price": 10}, {"id": 2627, "name": "皮帶", "category": "equipment", "price": 10000}, {"id": 2303, "name": "皮製外套", "category": "equipment", "price": 100}, {"id": 2304, "name": "皮製外套", "category": "equipment", "price": 100}, {"id": 4404, "name": "皮影魔卡片", "category": "card", "price": 10}, {"id": 953, "name": "石心", "category": "material", "price": 92}, {"id": 4225, "name": "石砲火樹卡片", "category": "card", "price": 10}, {"id": 9051, "name": "石砲火樹寵物蛋", "category": "etc", "price": 10}, {"id": 7164, "name": "石榴桃", "category": "material", "price": 200}, {"id": 2114, "name": "石製圓盾", "category": "equipment", "price": 15000}, {"id": 7049, "name": "石頭", "category": "material", "price": 0}, {"id": 7067, "name": "石頭一角", "category": "material", "price": 320}, {"id": 4424, "name": "石頭波利卡片", "category": "card", "price": 10}, {"id": 4430, "name": "伊夫利特卡片", "category": "card", "price": 10}, {"id": 2726, "name": "伊卡魯斯之羽翼別針", "category": "equipment", "price": 10}, {"id": 4412, "name": "伊西拉卡片", "category": "card", "price": 10}, {"id": 1737, "name": "伊克希恩的羽翼", "category": "equipment", "price": 10}, {"id": 4213, "name": "伊特瓢蟲卡片", "category": "card", "price": 10}, {"id": 4260, "name": "伍坦彈弓手卡片", "category": "card", "price": 10}, {"id": 4261, "name": "伍坦戰士卡片", "category": "card", "price": 10}, {"id": 1760, "name": "光芒箭矢", "category": "ammo", "price": 5}, {"id": 7111, "name": "光滑的紙", "category": "material", "price": 353}, {"id": 12359, "name": "光滑柔軟草", "category": "etc", "price": 10}, {"id": 7152, "name": "光澤的頭髮", "category": "material", "price": 170}, {"id": 2282, "name": "光環", "category": "equipment", "price": 10}, {"id": 900001, "name": "全服廣播", "category": "consumable", "price": 0}, {"id": 2679, "name": "共鳴戒指", "category": "equipment", "price": 10}, {"id": 7561, "name": "冰心臟", "category": "material", "price": 303}, {"id": 4417, "name": "冰巨人卡片", "category": "card", "price": 10}, {"id": 4196, "name": "冰波利卡片", "category": "card", "price": 10}, {"id": 1819, "name": "冰柱拳套", "category": "equipment", "price": 10}, {"id": 1731, "name": "冰凍之弓", "category": "equipment", "price": 10}, {"id": 700, "name": "冰凍術等級1", "category": "consumable", "price": 500}, {"id": 12000, "name": "冰凍術等級5", "category": "consumable", "price": 1000}, {"id": 1759, "name": "冰凍箭矢", "category": "ammo", "price": 5}, {"id": 7066, "name": "冰塊一角", "category": "material", "price": 330}, {"id": 1966, "name": "冰劍鞭子", "category": "equipment", "price": 10}, {"id": 4318, "name": "冰暴騎士卡片", "category": "card", "price": 10}, {"id": 688, "name": "冰箭術等級3", "category": "consumable", "price": 500}, {"id": 689, "name": "冰箭術等級5", "category": "consumable", "price": 1000}, {"id": 749, "name": "冰雕玫瑰", "category": "material", "price": 17500}, {"id": 1256, "name": "冰靈拳刃", "category": "equipment", "price": 22500}, {"id": 5071, "name": "印地安髮圈", "category": "equipment", "price": 10}, {"id": 5010, "name": "印地安髮箍", "category": "equipment", "price": 10}, {"id": 4420, "name": "吃人草卡片", "category": "card", "price": 10}, {"id": 1907, "name": "吉他", "category": "equipment", "price": 23500}, {"id": 1908, "name": "吉他", "category": "equipment", "price": 23500}, {"id": 7212, "name": "吊頸娃娃", "category": "material", "price": 510}, {"id": 1164, "name": "名刀 不知火", "category": "equipment", "price": 10}, {"id": 900023, "name": "名字色塊券", "category": "etc", "price": 0}, {"id": 900025, "name": "名字色塊券（綁定）", "category": "etc", "price": 0}, {"id": 900012, "name": "名字顏色券", "category": "etc", "price": 0}, {"id": 900020, "name": "名字顏色券（綁定）", "category": "etc", "price": 0}, {"id": 2234, "name": "后冠", "category": "equipment", "price": 10}, {"id": 5107, "name": "吐司", "category": "equipment", "price": 10}, {"id": 2253, "name": "向日葵頭飾", "category": "equipment", "price": 10}, {"id": 7015, "name": "回憶書籤", "category": "material", "price": 1500}, {"id": 2247, "name": "回憶帽", "category": "equipment", "price": 7500}, {"id": 12120, "name": "地抵抗藥", "category": "consumable", "price": 1}, {"id": 12372, "name": "地獄契約", "category": "etc", "price": 10}, {"id": 4437, "name": "地獄貴賓狗卡片", "category": "card", "price": 10}, {"id": 686, "name": "地震術等級3", "category": "consumable", "price": 500}, {"id": 687, "name": "地震術等級5", "category": "consumable", "price": 1000}, {"id": 1554, "name": "地靈之書", "category": "equipment", "price": 17500}, {"id": 1756, "name": "地靈箭矢", "category": "ammo", "price": 1}, {"id": 12011, "name": "地靈箭矢筒", "category": "consumable", "price": 1}, {"id": 993, "name": "地靈礦石", "category": "material", "price": 500}, {"id": 1130, "name": "多刃尖刺刀", "category": "equipment", "price": 10}, {"id": 1264, "name": "多變拳刃", "category": "equipment", "price": 10}, {"id": 579, "name": "好吃的魚", "category": "consumable", "price": 125}, {"id": 5009, "name": "安全帽", "category": "equipment", "price": 10}, {"id": 4393, "name": "安息者卡片", "category": "card", "price": 10}, {"id": 4138, "name": "安畢斯卡片", "category": "card", "price": 10}, {"id": 1516, "name": "尖刃鐵錘", "category": "equipment", "price": 25000}, {"id": 1517, "name": "尖刃鐵錘", "category": "equipment", "price": 25000}, {"id": 2258, "name": "尖角髮圈", "category": "equipment", "price": 10}, {"id": 7100, "name": "尖銳的葉子", "category": "material", "price": 403}, {"id": 6106, "name": "成熟草莓", "category": "material", "price": 10}, {"id": 7322, "name": "有毒瓦斯", "category": "material", "price": 333}, {"id": 7312, "name": "朱畢雷", "category": "material", "price": 16}, {"id": 4313, "name": "朽魔卡片", "category": "card", "price": 10}, {"id": 932, "name": "死人遺骨", "category": "material", "price": 116}, {"id": 4388, "name": "死亡魔書卡片", "category": "card", "price": 10}, {"id": 1466, "name": "死神之鐮", "category": "equipment", "price": 10}, {"id": 1476, "name": "死神之鐮", "category": "equipment", "price": 10}, {"id": 1565, "name": "死神的名簿", "category": "equipment", "price": 10}, {"id": 4142, "name": "死靈卡片", "category": "card", "price": 10}, {"id": 4276, "name": "死靈騎士卡片", "category": "card", "price": 10}, {"id": 4379, "name": "灰俄希托斯卡片", "category": "card", "price": 10}, {"id": 4224, "name": "灰森靈卡片", "category": "card", "price": 10}, {"id": 6022, "name": "灰硬角皮", "category": "material", "price": 442}, {"id": 7150, "name": "竹筒", "category": "material", "price": 155}, {"id": 2259, "name": "竹蜻蜓髮圈", "category": "equipment", "price": 10}, {"id": 7299, "name": "竹籃", "category": "material", "price": 316}, {"id": 4124, "name": "米杜沙卡片", "category": "card", "price": 10}, {"id": 9050, "name": "米杜沙寵物蛋", "category": "etc", "price": 10}, {"id": 4126, "name": "米洛斯卡片", "category": "card", "price": 10}, {"id": 4208, "name": "米雅畢卡片", "category": "card", "price": 10}, {"id": 9048, "name": "米雅畢寵物蛋", "category": "etc", "price": 10}, {"id": 4231, "name": "米糕卡片", "category": "card", "price": 10}, {"id": 2528, "name": "羊毛領巾", "category": "equipment", "price": 10}, {"id": 916, "name": "羽毛", "category": "material", "price": 5}, {"id": 5170, "name": "羽毛貝雷帽", "category": "equipment", "price": 15000}, {"id": 5018, "name": "羽毛帽", "category": "equipment", "price": 10}, {"id": 1616, "name": "羽翼之杖", "category": "equipment", "price": 10}, {"id": 1040, "name": "老妖精鬍鬚", "category": "material", "price": 116}, {"id": 1099, "name": "老舊犯人服", "category": "material", "price": 340}, {"id": 616, "name": "老舊收集冊", "category": "consumable", "price": 5000}, {"id": 618, "name": "老舊卷軸", "category": "consumable", "price": 25}, {"id": 7318, "name": "老舊的十字鎬", "category": "material", "price": 256}, {"id": 7319, "name": "老舊的鐵板", "category": "material", "price": 512}, {"id": 7016, "name": "老舊湯匙", "category": "material", "price": 1250}, {"id": 7022, "name": "老舊劍柄", "category": "material", "price": 75}, {"id": 7444, "name": "老舊寶箱", "category": "material", "price": 150000}, {"id": 7099, "name": "老舊魔法圖", "category": "material", "price": 386}, {"id": 2515, "name": "老鷹之翅膀", "category": "equipment", "price": 10000}, {"id": 13003, "name": "考爾德短刀", "category": "equipment", "price": 26000}, {"id": 13004, "name": "考爾德短刀", "category": "equipment", "price": 26000}, {"id": 2283, "name": "耳罩", "category": "equipment", "price": 10}, {"id": 5001, "name": "耳機", "category": "equipment", "price": 10}, {"id": 517, "name": "肉", "category": "consumable", "price": 25}, {"id": 1375, "name": "肉搏斧", "category": "equipment", "price": 10}, {"id": 1176, "name": "肌肉切斷器", "category": "equipment", "price": 10}, {"id": 900022, "name": "自訂稱號券", "category": "etc", "price": 0}, {"id": 900024, "name": "自訂稱號券（綁定）", "category": "etc", "price": 0}, {"id": 4114, "name": "艾吉歐蜈蚣卡片", "category": "card", "price": 10}, {"id": 4277, "name": "艾斯恩魔女卡片", "category": "card", "price": 10}, {"id": 5121, "name": "艾斯恩魔女假面", "category": "equipment", "price": 10}, {"id": 9026, "name": "艾斯恩魔女寵物蛋", "category": "etc", "price": 10}, {"id": 4075, "name": "艾斯蜘蛛卡片", "category": "card", "price": 10}, {"id": 7142, "name": "艾普理歐", "category": "material", "price": 5}, {"id": 7563, "name": "血光的盧恩", "category": "material", "price": 1008}, {"id": 1363, "name": "血斧", "category": "equipment", "price": 10}, {"id": 7024, "name": "血染之刀", "category": "material", "price": 5000}, {"id": 1265, "name": "血拳刃", "category": "equipment", "price": 10}, {"id": 1271, "name": "血淚拳刃", "category": "equipment", "price": 10}, {"id": 1306, "name": "血腥戰斧", "category": "equipment", "price": 10}, {"id": 4320, "name": "血腥騎士卡片", "category": "card", "price": 10}, {"id": 7449, "name": "血跡書頁", "category": "material", "price": 340}, {"id": 2655, "name": "血跡鐵球", "category": "equipment", "price": 25000}, {"id": 1050, "name": "血管", "category": "material", "price": 110}, {"id": 4327, "name": "血蝴蝶卡片", "category": "card", "price": 10}, {"id": 1182, "name": "血靈魔劍", "category": "equipment", "price": 10}, {"id": 7017, "name": "行刑者手套", "category": "material", "price": 2250}, {"id": 4250, "name": "行刑者卡片", "category": "card", "price": 10}, {"id": 4440, "name": "行妖術者卡片", "category": "card", "price": 10}, {"id": 900026, "name": "衣服染色券（綁定）", "category": "etc", "price": 0}, {"id": 703, "name": "西納雷花", "category": "material", "price": 250}, {"id": 520, "name": "西納雷葉子", "category": "consumable", "price": 75}, {"id": 2320, "name": "西裝外套", "category": "equipment", "price": 10}, {"id": 2507, "name": "伯爵斗篷", "category": "equipment", "price": 41000}, {"id": 1189, "name": "克拉斯拿雅劍", "category": "equipment", "price": 10}, {"id": 4295, "name": "克萊本卡片", "category": "card", "price": 10}, {"id": 1364, "name": "克萊伊特斧", "category": "equipment", "price": 10}, {"id": 4040, "name": "克瑞米卡片", "category": "card", "price": 10}, {"id": 1284, "name": "克裡希納拳刃", "category": "equipment", "price": 10}, {"id": 1707, "name": "克羅伊特弓", "category": "equipment", "price": 5000}, {"id": 1708, "name": "克羅伊特弓", "category": "equipment", "price": 5000}, {"id": 2004, "name": "克羅納斯魔杖", "category": "equipment", "price": 10}, {"id": 1647, "name": "克羅琪聖杖", "category": "equipment", "price": 10}, {"id": 2746, "name": "冷靜情緒", "category": "equipment", "price": 10}, {"id": 2628, "name": "初學者手鐲", "category": "equipment", "price": 200}, {"id": 2512, "name": "初學者斗篷", "category": "equipment", "price": 25000}, {"id": 2416, "name": "初學者長靴", "category": "equipment", "price": 17500}, {"id": 2340, "name": "初學者胸鎧", "category": "equipment", "price": 44500}, {"id": 2113, "name": "初學者鋼盾", "category": "equipment", "price": 2500}, {"id": 1969, "name": "利刃之鞭", "category": "equipment", "price": 10}, {"id": 13012, "name": "利劍", "category": "equipment", "price": 10}, {"id": 13013, "name": "利劍", "category": "equipment", "price": 10}, {"id": 4020, "name": "吸血蝙蝠卡片", "category": "card", "price": 10}, {"id": 1704, "name": "坎普茲弓", "category": "equipment", "price": 1250}, {"id": 1705, "name": "坎普茲弓", "category": "equipment", "price": 1250}, {"id": 4258, "name": "妖仙女卡片", "category": "card", "price": 10}, {"id": 9047, "name": "妖仙女寵物蛋", "category": "etc", "price": 10}, {"id": 4328, "name": "妖君卡片", "category": "card", "price": 10}, {"id": 1477, "name": "妖怪的槍", "category": "equipment", "price": 10}, {"id": 1232, "name": "妖短劍 泣神怨", "category": "equipment", "price": 10}, {"id": 4212, "name": "妖道卡片", "category": "card", "price": 10}, {"id": 5046, "name": "妖道帽", "category": "equipment", "price": 10}, {"id": 9025, "name": "妖道寵物蛋", "category": "etc", "price": 10}, {"id": 2286, "name": "妖精長耳朵飾", "category": "equipment", "price": 10}, {"id": 1138, "name": "妖劍 弒光", "category": "equipment", "price": 10}, {"id": 1613, "name": "巫杖 魂咬", "category": "equipment", "price": 10}, {"id": 4119, "name": "巫婆卡片", "category": "card", "price": 10}, {"id": 2531, "name": "巫普斗篷", "category": "equipment", "price": 10}, {"id": 2728, "name": "巫蠱之手", "category": "equipment", "price": 10}, {"id": 4345, "name": "希爾士兵卡片", "category": "card", "price": 10}, {"id": 1307, "name": "希爾之斧", "category": "equipment", "price": 9000}, {"id": 2337, "name": "忍服 血櫻", "category": "equipment", "price": 10}, {"id": 7223, "name": "扭曲的自畫像", "category": "material", "price": 1016}, {"id": 900017, "name": "技能重置棒", "category": "etc", "price": 0}, {"id": 2508, "name": "抗魔斗篷", "category": "equipment", "price": 28000}, {"id": 2409, "name": "抗魔鞋", "category": "equipment", "price": 4250}, {"id": 7262, "name": "折扇", "category": "material", "price": 233}, {"id": 900018, "name": "更名券", "category": "etc", "price": 0}, {"id": 900037, "name": "更名券（綁定）", "category": "etc", "price": 0}, {"id": 7114, "name": "杜唐卡門面具", "category": "material", "price": 5}, {"id": 1407, "name": "步兵長矛", "category": "equipment", "price": 1725}, {"id": 1408, "name": "步兵長矛", "category": "equipment", "price": 1725}, {"id": 4228, "name": "沙妖卡片", "category": "card", "price": 10}, {"id": 7030, "name": "沙漠之狼之指甲", "category": "material", "price": 104}, {"id": 4082, "name": "沙漠之狼卡片", "category": "card", "price": 10}, {"id": 4023, "name": "沙漠幼狼卡片", "category": "card", "price": 10}, {"id": 9010, "name": "沙漠幼狼寵物蛋", "category": "etc", "price": 10}, {"id": 13034, "name": "沙漠的黃昏", "category": "equipment", "price": 10}, {"id": 4165, "name": "沙漠毒蠍卡片", "category": "card", "price": 10}, {"id": 13035, "name": "沙漠風暴", "category": "equipment", "price": 10}, {"id": 4188, "name": "狂暴大腳熊卡片", "category": "card", "price": 10}, {"id": 4245, "name": "狂暴小土人卡片", "category": "card", "price": 10}, {"id": 4204, "name": "狂暴小惡魔卡片", "category": "card", "price": 10}, {"id": 4290, "name": "狂暴月夜貓卡片", "category": "card", "price": 10}, {"id": 4248, "name": "狂暴木乃伊卡片", "category": "card", "price": 10}, {"id": 1920, "name": "狂暴吉他", "category": "equipment", "price": 10}, {"id": 4201, "name": "狂暴米諾斯卡片", "category": "card", "price": 10}, {"id": 4298, "name": "狂暴克瑞米卡片", "category": "card", "price": 10}, {"id": 4387, "name": "狂暴邪惡箱卡片", "category": "card", "price": 10}, {"id": 4310, "name": "狂暴哥布靈卡片", "category": "card", "price": 10}, {"id": 4151, "name": "狂暴鬼火卡片", "category": "card", "price": 10}, {"id": 4257, "name": "狂暴野貓卡片", "category": "card", "price": 10}, {"id": 4189, "name": "狂暴惡靈卡片", "category": "card", "price": 10}, {"id": 4271, "name": "狂暴蜂兵卡片", "category": "card", "price": 10}, {"id": 4249, "name": "狂暴蜈蚣卡片", "category": "card", "price": 10}, {"id": 4289, "name": "狂暴綠綿蟲卡片", "category": "card", "price": 10}, {"id": 4301, "name": "狂暴螳螂卡片", "category": "card", "price": 10}, {"id": 1377, "name": "狂暴颶風斧", "category": "equipment", "price": 10}, {"id": 4198, "name": "狂暴蟻后卡片", "category": "card", "price": 10}, {"id": 1135, "name": "狂擊之劍", "category": "equipment", "price": 10}, {"id": 4125, "name": "狄奧斯卡片", "category": "card", "price": 10}, {"id": 4015, "name": "禿鷹卡片", "category": "card", "price": 10}, {"id": 1714, "name": "角弓", "category": "equipment", "price": 21000}, {"id": 1716, "name": "角弓", "category": "equipment", "price": 21000}, {"id": 1610, "name": "言靈魔杖", "category": "equipment", "price": 22500}, {"id": 1611, "name": "言靈魔杖", "category": "equipment", "price": 22500}, {"id": 1311, "name": "貝伽勒巨斧", "category": "equipment", "price": 10}, {"id": 2517, "name": "貝利的斗篷", "category": "equipment", "price": 15000}, {"id": 1722, "name": "貝利斯塔強弩", "category": "equipment", "price": 62000}, {"id": 4374, "name": "貝思波卡片", "category": "card", "price": 10}, {"id": 4273, "name": "貝殼魔靈卡片", "category": "card", "price": 10}, {"id": 4145, "name": "貝雷傑卡片", "category": "card", "price": 10}, {"id": 5172, "name": "貝雷帽", "category": "equipment", "price": 15000}, {"id": 980, "name": "赤色染料", "category": "material", "price": 4000}, {"id": 502, "name": "赤色藥水", "category": "consumable", "price": 100}, {"id": 4182, "name": "赤焰小惡魔卡片", "category": "card", "price": 10}, {"id": 9036, "name": "赤焰小惡魔寵物蛋", "category": "etc", "price": 10}, {"id": 2729, "name": "赤焰小惡魔魔戒", "category": "equipment", "price": 10}, {"id": 4115, "name": "赤蒼蠅卡片", "category": "card", "price": 10}, {"id": 9008, "name": "赤蒼蠅寵物蛋", "category": "etc", "price": 10}, {"id": 4280, "name": "邪惡向日葵卡片", "category": "card", "price": 10}, {"id": 4268, "name": "邪惡使者卡片", "category": "card", "price": 10}, {"id": 1263, "name": "邪惡拳刃", "category": "equipment", "price": 10}, {"id": 4200, "name": "邪惡摩艾卡片", "category": "card", "price": 10}, {"id": 4205, "name": "邪惡箱卡片", "category": "card", "price": 10}, {"id": 4206, "name": "邪惡禮盒卡片", "category": "card", "price": 10}, {"id": 4086, "name": "邪骸士兵卡片", "category": "card", "price": 10}, {"id": 4094, "name": "邪骸弓箭手卡片", "category": "card", "price": 10}, {"id": 4067, "name": "邪骸食人魚卡片", "category": "card", "price": 10}, {"id": 4210, "name": "邪骸浪人卡片", "category": "card", "price": 10}, {"id": 9037, "name": "邪骸浪人寵物蛋", "category": "etc", "price": 10}, {"id": 4073, "name": "邪骸海盜卡片", "category": "card", "price": 10}, {"id": 4025, "name": "邪骸戰士卡片", "category": "card", "price": 10}, {"id": 4221, "name": "邪骸戰士長卡片", "category": "card", "price": 10}, {"id": 4222, "name": "邪骸戰俘卡片", "category": "card", "price": 10}, {"id": 4085, "name": "邪骸獸人卡片", "category": "card", "price": 10}, {"id": 4092, "name": "邪骸礦工卡片", "category": "card", "price": 10}, {"id": 4251, "name": "邪靈魔導士卡片", "category": "card", "price": 10}, {"id": 1624, "name": "里奇的骷髏魔杖", "category": "equipment", "price": 10}, {"id": 2424, "name": "防水長靴", "category": "equipment", "price": 10}, {"id": 5005, "name": "防毒面具", "category": "equipment", "price": 10}, {"id": 2224, "name": "防風皮革眼鏡", "category": "equipment", "price": 10}, {"id": 2225, "name": "防風皮革眼鏡", "category": "equipment", "price": 10}, {"id": 2604, "name": "防禦手套", "category": "equipment", "price": 15000}, {"id": 2624, "name": "防禦手套", "category": "equipment", "price": 15000}, {"id": 2615, "name": "防禦戒指", "category": "equipment", "price": 37500}, {"id": 7822, "name": "乳豬BBQ", "category": "material", "price": 10}, {"id": 7762, "name": "亞卡祖母的杵棒", "category": "material", "price": 10}, {"id": 1713, "name": "亞伯雷弓", "category": "equipment", "price": 24000}, {"id": 1715, "name": "亞伯雷弓", "category": "equipment", "price": 24000}, {"id": 1154, "name": "亞爾特劍", "category": "equipment", "price": 11250}, {"id": 1155, "name": "亞爾特劍", "category": "equipment", "price": 11250}, {"id": 1170, "name": "亞藍斯之劍", "category": "equipment", "price": 10}, {"id": 5173, "name": "使道帽", "category": "equipment", "price": 15000}, {"id": 2265, "name": "侍衛口罩", "category": "equipment", "price": 10}, {"id": 4321, "name": "兔斯拉卡片", "category": "card", "price": 10}, {"id": 14569, "name": "刺刀哥布靈的戒指", "category": "etc", "price": 0}, {"id": 9032, "name": "刺刀哥布靈寵物蛋", "category": "etc", "price": 10}, {"id": 4178, "name": "刺尾蜻蜓卡片", "category": "card", "price": 10}, {"id": 5096, "name": "刺客口罩", "category": "equipment", "price": 10}, {"id": 2124, "name": "刺針盾牌", "category": "equipment", "price": 10}, {"id": 13046, "name": "刺針短劍", "category": "equipment", "price": 10}, {"id": 1261, "name": "刺殺拳刃", "category": "equipment", "price": 28500}, {"id": 13000, "name": "刺棗短劍", "category": "equipment", "price": 5000}, {"id": 1027, "name": "刺蝟尖刺", "category": "material", "price": 79}, {"id": 4063, "name": "刺蝟蟲卡片", "category": "card", "price": 10}, {"id": 7138, "name": "刺錘瓶", "category": "material", "price": 100}, {"id": 7131, "name": "刺錘瓶製作說明書", "category": "material", "price": 50000}, {"id": 1257, "name": "刺藤拳刃", "category": "equipment", "price": 22500}, {"id": 7442, "name": "受詛咒的印", "category": "material", "price": 666}, {"id": 2652, "name": "受詛咒的幸運別針", "category": "equipment", "price": 10}, {"id": 733, "name": "受損的鑽石", "category": "material", "price": 5}, {"id": 629, "name": "呢喃花", "category": "etc", "price": 150}, {"id": 2542, "name": "夜勝魔的火焰斗篷", "category": "equipment", "price": 10}, {"id": 13412, "name": "夜勝魔的雙子銳劍(B)", "category": "equipment", "price": 10}, {"id": 13413, "name": "夜勝魔的雙子銳劍(R)", "category": "equipment", "price": 10}, {"id": 4186, "name": "奈吉鳥卡片", "category": "card", "price": 10}, {"id": 4167, "name": "奈利蟲卡片", "category": "card", "price": 10}, {"id": 1915, "name": "孤獨的吉他", "category": "equipment", "price": 10}, {"id": 4220, "name": "岩石龜卡片", "category": "card", "price": 10}, {"id": 4432, "name": "岩漿波利卡片", "category": "card", "price": 10}, {"id": 1818, "name": "岩漿拳套", "category": "equipment", "price": 10}, {"id": 4099, "name": "帕莎納卡片", "category": "card", "price": 10}, {"id": 2608, "name": "幸運珠鏈", "category": "equipment", "price": 7500}, {"id": 2626, "name": "幸運珠鏈", "category": "equipment", "price": 7500}, {"id": 1223, "name": "幸運短劍", "category": "equipment", "price": 10}, {"id": 1958, "name": "幸運鞭子", "category": "equipment", "price": 20500}, {"id": 1004, "name": "忠誠之證", "category": "material", "price": 1}, {"id": 1535, "name": "忽克連的精煉之錘", "category": "equipment", "price": 2222}, {"id": 2620, "name": "怪盜戒指", "category": "equipment", "price": 5000}, {"id": 2503, "name": "披肩", "category": "equipment", "price": 2500}, {"id": 2504, "name": "披肩", "category": "equipment", "price": 2500}, {"id": 5174, "name": "披額帽", "category": "equipment", "price": 15000}, {"id": 7161, "name": "拉鏈熊毛皮", "category": "material", "price": 192}, {"id": 4281, "name": "拉鏈熊卡片", "category": "card", "price": 10}, {"id": 611, "name": "放大鏡", "category": "consumable", "price": 20}, {"id": 1301, "name": "斧", "category": "equipment", "price": 250}, {"id": 1302, "name": "斧", "category": "equipment", "price": 250}, {"id": 1463, "name": "斧錘長矛", "category": "equipment", "price": 27000}, {"id": 1464, "name": "斧錘長矛", "category": "equipment", "price": 27000}, {"id": 955, "name": "昆蟲外殼", "category": "material", "price": 26}, {"id": 7316, "name": "昆蟲的長腿", "category": "material", "price": 329}, {"id": 1042, "name": "昆蟲後腳", "category": "material", "price": 215}, {"id": 7190, "name": "昆蟲硬殼", "category": "material", "price": 70}, {"id": 928, "name": "昆蟲觸角", "category": "material", "price": 57}, {"id": 1807, "name": "昇龍拳套", "category": "equipment", "price": 26500}, {"id": 551, "name": "明蝦壽司", "category": "consumable", "price": 0}, {"id": 1522, "name": "昏迷之錘", "category": "equipment", "price": 30000}, {"id": 1758, "name": "昏迷箭矢", "category": "ammo", "price": 5}, {"id": 1247, "name": "易燃短劍", "category": "equipment", "price": 5000}, {"id": 4041, "name": "松鼠卡片", "category": "card", "price": 10}, {"id": 4311, "name": "果樹龜卡片", "category": "card", "price": 10}, {"id": 1116, "name": "武士刀", "category": "equipment", "price": 1000}, {"id": 1117, "name": "武士刀", "category": "equipment", "price": 1000}, {"id": 4160, "name": "武士火槍兵卡片", "category": "card", "price": 10}, {"id": 5176, "name": "河回假面", "category": "equipment", "price": 15000}, {"id": 7151, "name": "油紙", "category": "material", "price": 105}, {"id": 12369, "name": "油棕椰子", "category": "etc", "price": 10}, {"id": 1625, "name": "治癒之杖", "category": "equipment", "price": 10}, {"id": 12001, "name": "治癒術等級3", "category": "consumable", "price": 1000}, {"id": 12002, "name": "治癒術等級5", "category": "consumable", "price": 1000}, {"id": 4148, "name": "法老王卡片", "category": "card", "price": 10}, {"id": 4197, "name": "波利之王卡片", "category": "card", "price": 10}, {"id": 4001, "name": "波利卡片", "category": "card", "price": 10}, {"id": 741, "name": "波利娃娃", "category": "material", "price": 900}, {"id": 5035, "name": "波利帽", "category": "equipment", "price": 10}, {"id": 9001, "name": "波利寵物蛋", "category": "etc", "price": 10}, {"id": 4033, "name": "波波利卡片", "category": "card", "price": 10}, {"id": 9003, "name": "波波利寵物蛋", "category": "etc", "price": 10}, {"id": 1648, "name": "波爾多之杖", "category": "equipment", "price": 10}, {"id": 4101, "name": "泥人卡片", "category": "card", "price": 10}, {"id": 7004, "name": "泥團", "category": "material", "price": 438}, {"id": 1008, "name": "泯滅之心", "category": "material", "price": 1}, {"id": 2205, "name": "泳鏡", "category": "equipment", "price": 1750}, {"id": 7122, "name": "炙熱的毛", "category": "material", "price": 487}, {"id": 4433, "name": "炙燄魔卡片", "category": "card", "price": 10}, {"id": 9056, "name": "炙燄魔寵物蛋", "category": "etc", "price": 10}, {"id": 903, "name": "爬蟲類舌頭", "category": "material", "price": 70}, {"id": 4202, "name": "狐仙卡片", "category": "card", "price": 10}, {"id": 9040, "name": "狐仙寵物蛋", "category": "etc", "price": 10}, {"id": 1022, "name": "狐狸尾巴", "category": "material", "price": 325}, {"id": 5069, "name": "狐狸面具", "category": "equipment", "price": 10}, {"id": 4297, "name": "玩具士兵卡片", "category": "card", "price": 10}, {"id": 4340, "name": "玩偶熊卡片", "category": "card", "price": 10}, {"id": 7293, "name": "玫瑰石英", "category": "material", "price": 1500}, {"id": 7021, "name": "盲人之證", "category": "material", "price": 10}, {"id": 4192, "name": "直升機哥布靈卡片", "category": "card", "price": 10}, {"id": 713, "name": "空瓶", "category": "material", "price": 3}, {"id": 1092, "name": "空試管", "category": "material", "price": 1}, {"id": 1093, "name": "空藥瓶", "category": "material", "price": 5}, {"id": 7221, "name": "糾纏鐵鍊", "category": "material", "price": 370}, {"id": 712, "name": "花", "category": "material", "price": 1}, {"id": 5061, "name": "花卉髮夾", "category": "equipment", "price": 10}, {"id": 2207, "name": "花朵頭飾", "category": "equipment", "price": 10}, {"id": 2612, "name": "花戒指", "category": "equipment", "price": 750}, {"id": 744, "name": "花束", "category": "material", "price": 1000}, {"id": 5008, "name": "花冠", "category": "equipment", "price": 10}, {"id": 6095, "name": "花香美酒", "category": "material", "price": 500}, {"id": 7171, "name": "花豹外皮", "category": "material", "price": 141}, {"id": 7172, "name": "花豹指甲", "category": "material", "price": 145}, {"id": 2269, "name": "花葉", "category": "equipment", "price": 10}, {"id": 711, "name": "芽苗", "category": "material", "price": 8}, {"id": 1801, "name": "虎爪拳套", "category": "equipment", "price": 4000}, {"id": 1802, "name": "虎爪拳套", "category": "equipment", "price": 4000}, {"id": 4123, "name": "虎王卡片", "category": "card", "price": 10}, {"id": 1029, "name": "虎皮", "category": "material", "price": 274}, {"id": 1030, "name": "虎掌", "category": "material", "price": 750}, {"id": 4234, "name": "虎蜥人卡片", "category": "card", "price": 10}, {"id": 7003, "name": "虎蜥皮", "category": "material", "price": 484}, {"id": 609, "name": "返魂符", "category": "consumable", "price": 50}, {"id": 7435, "name": "金色手環", "category": "material", "price": 953}, {"id": 1060, "name": "金色頭髮", "category": "material", "price": 215}, {"id": 2610, "name": "金戒指", "category": "equipment", "price": 15000}, {"id": 7290, "name": "金雲母", "category": "material", "price": 1500}, {"id": 2266, "name": "金屬口罩", "category": "equipment", "price": 10}, {"id": 4341, "name": "金屬波利卡片", "category": "card", "price": 10}, {"id": 7095, "name": "金屬破片", "category": "material", "price": 537}, {"id": 2228, "name": "金屬頭盔", "category": "equipment", "price": 22000}, {"id": 2229, "name": "金屬頭盔", "category": "equipment", "price": 22000}, {"id": 2309, "name": "長大衣", "category": "equipment", "price": 11000}, {"id": 2310, "name": "長大衣", "category": "equipment", "price": 11000}, {"id": 1404, "name": "長矛", "category": "equipment", "price": 850}, {"id": 1405, "name": "長矛", "category": "equipment", "price": 850}, {"id": 4052, "name": "長老樹精卡片", "category": "card", "price": 10}, {"id": 1420, "name": "長角槍", "category": "equipment", "price": 10}, {"id": 1219, "name": "長柄短劍", "category": "equipment", "price": 21500}, {"id": 1220, "name": "長柄短劍", "category": "equipment", "price": 21500}, {"id": 1401, "name": "長戟", "category": "equipment", "price": 75}, {"id": 1402, "name": "長戟", "category": "equipment", "price": 75}, {"id": 2403, "name": "長靴", "category": "equipment", "price": 1750}, {"id": 2404, "name": "長靴", "category": "equipment", "price": 1750}, {"id": 1454, "name": "長槍", "category": "equipment", "price": 10000}, {"id": 1455, "name": "長槍", "category": "equipment", "price": 10000}, {"id": 1101, "name": "長劍", "category": "equipment", "price": 50}, {"id": 1020, "name": "長髮", "category": "material", "price": 146}, {"id": 4409, "name": "阿卡布卡片", "category": "card", "price": 10}, {"id": 4371, "name": "阿克坦卡片", "category": "card", "price": 10}, {"id": 4329, "name": "阿修羅狂戰士卡片", "category": "card", "price": 10}, {"id": 4242, "name": "阿修羅機械戰士卡片", "category": "card", "price": 10}, {"id": 4425, "name": "阿特羅斯卡片", "category": "card", "price": 10}, {"id": 1175, "name": "阿特羅斯的巨劍", "category": "equipment", "price": 10}, {"id": 6096, "name": "青背魚", "category": "material", "price": 10}, {"id": 630, "name": "青苔", "category": "etc", "price": 5}, {"id": 4037, "name": "青蛇卡片", "category": "card", "price": 10}, {"id": 908, "name": "青蛙蛋", "category": "material", "price": 70}, {"id": 631, "name": "青嫩毒草", "category": "etc", "price": 10}, {"id": 729, "name": "青綠寶石", "category": "material", "price": 3000}, {"id": 619, "name": "青澀蘋果", "category": "etc", "price": 500}, {"id": 4378, "name": "俄希托斯卡片", "category": "card", "price": 10}, {"id": 4144, "name": "俄塞里斯卡片", "category": "card", "price": 10}, {"id": 751, "name": "俄塞里斯娃娃", "category": "material", "price": 7000}, {"id": 2305, "name": "冒險衣", "category": "equipment", "price": 500}, {"id": 2306, "name": "冒險衣", "category": "equipment", "price": 500}, {"id": 912, "name": "剎勒空結晶", "category": "material", "price": 240}, {"id": 535, "name": "南瓜", "category": "consumable", "price": 7}, {"id": 4109, "name": "南瓜先生卡片", "category": "card", "price": 10}, {"id": 4193, "name": "南瓜魂卡片", "category": "card", "price": 10}, {"id": 7225, "name": "南瓜燈籠", "category": "material", "price": 243}, {"id": 1062, "name": "南瓜頭", "category": "material", "price": 187}, {"id": 1107, "name": "厚刃劍", "category": "equipment", "price": 1450}, {"id": 1108, "name": "厚刃劍", "category": "equipment", "price": 1450}, {"id": 707, "name": "哀唱草", "category": "material", "price": 250}, {"id": 7115, "name": "哈比的羽毛", "category": "material", "price": 571}, {"id": 7116, "name": "哈比的指甲", "category": "material", "price": 605}, {"id": 2700, "name": "封印的紅色綢緞", "category": "equipment", "price": 10}, {"id": 971, "name": "帝特立米藥水", "category": "material", "price": 200}, {"id": 4408, "name": "幽暗夢魘卡片", "category": "card", "price": 10}, {"id": 4187, "name": "幽靈弓箭手卡片", "category": "card", "price": 10}, {"id": 4047, "name": "幽靈波利卡片", "category": "card", "price": 10}, {"id": 4133, "name": "幽靈劍士卡片", "category": "card", "price": 10}, {"id": 1507, "name": "思麥斯鐵錘", "category": "equipment", "price": 4500}, {"id": 1508, "name": "思麥斯鐵錘", "category": "equipment", "price": 4500}, {"id": 2440, "name": "急速衝刺靴", "category": "equipment", "price": 10}, {"id": 12030, "name": "怨恨的箱子", "category": "consumable", "price": 500}, {"id": 1285, "name": "恰克蘭拳刃", "category": "equipment", "price": 10}, {"id": 1095, "name": "指針", "category": "material", "price": 273}, {"id": 1000, "name": "星星的角", "category": "material", "price": 2250}, {"id": 1001, "name": "星星的粉末", "category": "material", "price": 750}, {"id": 2294, "name": "星星髮夾", "category": "equipment", "price": 10}, {"id": 1148, "name": "星塵劍", "category": "equipment", "price": 10}, {"id": 907, "name": "枯木汁", "category": "material", "price": 60}];
 
-function loadMaps() {
-  renderMapList();
-}
-
+let currentFilter = 'mvp';
+let currentRole = 'leader';
 let selected = new Set();
-let route = []; // {id, name, region, mvps}
+let route = [];
+let itemActions = {};
 
-function toggleTheme() {
-  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? '' : 'dark';
+function setMode(m) {
+  document.querySelectorAll('button.secondary').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
 }
-
-let currentFilter = 'all';
+function setRole(r) {
+  currentRole = r;
+  document.querySelectorAll('button.secondary').forEach(b => {
+    if (b.textContent.includes('角色')) b.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  const desc = { leader: '優先打勾選的王，負責帶隊換圖。', assist: '適用十字軍、騎士領主、神射手或其他輸出。', support: '看到怪就逃。若要幫忙施放天使之怒等技能，請在遊戲內開啟「協助隊友打怪」。' };
+  document.getElementById('roleDesc').textContent = desc[r] || '';
+}
 function setFilter(f) {
   currentFilter = f;
-  document.querySelectorAll('button.secondary').forEach(btn => btn.classList.remove('active'));
-  if (f === 'mvp') document.querySelector('button[onclick="setFilter(\'mvp\')"]').classList.add('active');
-  if (f === 'boss') document.querySelector('button[onclick="setFilter(\'boss\')"]').classList.add('active');
-  if (f === 'all') document.querySelector('button[onclick="setFilter(\'all\')"]').classList.add('active');
-  renderMapList();
+  document.querySelectorAll('button.secondary').forEach(b => {
+    if (b.textContent.includes('顯示') || b.textContent.includes('全部')) b.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  renderMaps();
 }
-function renderMapList() {
-  const q = document.getElementById('search').value.toLowerCase();
+
+function renderMaps() {
+  const q = (document.getElementById('search').value || '').toLowerCase();
   const list = document.getElementById('mapList');
   list.innerHTML = '';
   const filtered = MAPS.filter(m => {
-    if (currentFilter === 'mvp' && m.type !== 'mvp') return false;
-    if (currentFilter === 'boss' && m.type !== 'boss') return false;
-    return !q || m.name.toLowerCase().includes(q) || m.region.toLowerCase().includes(q) ||
-      m.mvps.some(v => v.toLowerCase().includes(q)) || m.id.toLowerCase().includes(q);
+    const hasMvp = m.monsters.some(x => x.kind === 'mvp');
+    if (currentFilter === 'mvp' && !hasMvp) return false;
+    if (currentFilter === 'boss' && hasMvp) return false;
+    const text = (m.name + m.region + m.id + m.monsters.map(x=>x.name).join('')).toLowerCase();
+    return !q || text.includes(q);
   });
+  // Group by region
+  const groups = {};
   filtered.forEach(m => {
-    const div = document.createElement('div');
-    div.className = 'map-item';
-    const checked = selected.has(m.id) ? 'checked' : '';
-    const tags = m.mvps.map(n => {
-      const tag = BOSS_ONLY.has(n) ? '<span style="color:#888;font-size:11px">[Boss]</span>' : '<span style="color:var(--gold);font-size:11px">[MVP]</span>';
-      return n + tag;
-    }).join('、');
-    div.innerHTML = `
-      <input type="checkbox" id="m-${m.id}" ${checked} onchange="toggleSel('${m.id}')">
-      <label for="m-${m.id}">
-        <div><strong>${m.name}</strong> <span class="region">${m.region} · ${m.id}</span></div>
-        <div class="mvp">${tags}</div>
-      </label>`;
-    list.appendChild(div);
+    const r = m.region || '其他';
+    (groups[r] = groups[r] || []).push(m);
   });
-  updateSelCount();
+  for (const [region, ms] of Object.entries(groups)) {
+    const h = document.createElement('div');
+    h.style.cssText = 'padding:8px 10px;background:#f6f8fa;font-weight:600;font-size:13px';
+    h.textContent = region;
+    list.appendChild(h);
+    ms.forEach(m => {
+      const div = document.createElement('div');
+      div.className = 'map-item';
+      const checked = selected.has(m.id) ? 'checked' : '';
+      const tags = m.monsters.map(mon => {
+        const cls = mon.kind === 'mvp' ? 'mvp' : 'boss';
+        return mon.name + ` <span class="tag ${cls}">${mon.kind.toUpperCase()}</span>`;
+      }).join('、');
+      div.innerHTML = `
+        <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer">
+          <input type="checkbox" ${checked} onchange="toggleSel('${m.id}')">
+          <div style="flex:1">
+            <div><strong>${m.name}</strong> <span class="region">${m.id}</span></div>
+            <div style="font-size:13px;margin-top:2px">${tags}</div>
+          </div>
+        </label>`;
+      list.appendChild(div);
+    });
+  }
+  document.getElementById('selCount').textContent = `已勾選 ${selected.size} 張`;
 }
 
 function toggleSel(id) {
   if (selected.has(id)) selected.delete(id); else selected.add(id);
-  updateSelCount();
-}
-function updateSelCount() {
   document.getElementById('selCount').textContent = `已勾選 ${selected.size} 張`;
-}
-function selectAllVisible() {
-  const q = document.getElementById('search').value.toLowerCase();
-  MAPS.forEach(m => {
-    if (currentFilter === 'mvp' && m.type !== 'mvp') return;
-    if (currentFilter === 'boss' && m.type !== 'boss') return;
-    if (!q || m.name.toLowerCase().includes(q) || m.region.toLowerCase().includes(q) || m.mvps.some(v => v.toLowerCase().includes(q))) {
-      selected.add(m.id);
-    }
-  });
-  renderMapList();
-}
-function clearSelection() {
-  selected.clear();
-  renderMapList();
 }
 
 function addSelected() {
   selected.forEach(id => {
-    if (!route.find(r => r.id === id)) {
-      const m = MAPS.find(x => x.id === id);
-      if (m) route.push({...m});
-    }
+    if (route.some(r => r.id === id)) return;
+    const m = MAPS.find(x => x.id === id);
+    if (m) route.push({...m, stay: 15, rules: {}});
   });
   selected.clear();
-  renderMapList();
+  renderMaps();
   renderRoute();
 }
+
 function renderRoute() {
   const list = document.getElementById('routeList');
   list.innerHTML = '';
   route.forEach((r, i) => {
-    if (!r.rules) r.rules = {};
-    r.mvps.forEach(name => { if (!(name in r.rules)) r.rules[name] = 'primary'; });
     const div = document.createElement('div');
     div.className = 'route-item';
-    div.draggable = true;
-    div.dataset.index = i;
-    const monsterControls = r.mvps.map(name => {
-      const role = r.rules[name] || 'primary';
-      return `<div style="margin-top:4px;font-size:12px">
-        <strong>${name}</strong>
-        <select onchange="setRule(${i}, '${name.replace(/'/g, "\\'")}', this.value)" style="margin-left:6px;padding:2px 4px">
-          <option value="primary" ${role==='primary'?'selected':''}>★ 主攻</option>
-          <option value="normal" ${role==='normal'?'selected':''}>一般</option>
-          <option value="pass" ${role==='pass'?'selected':''}>順路</option>
-          <option value="ignore" ${role==='ignore'?'selected':''}>忽略</option>
-        </select>
-      </div>`;
-    }).join('');
+    const next = route[i+1] ? `→ ${String(i+2).padStart(2,'0')} ${route[i+1].name}` : '';
+    const tags = r.monsters.map(mon => {
+      const cls = mon.kind === 'mvp' ? 'mvp' : 'boss';
+      return mon.name + ` <span class="tag ${cls}">${mon.kind.toUpperCase()}</span>`;
+    }).join('、');
     div.innerHTML = `
-      <span class="order">${String(i+1).padStart(2,'0')}</span>
-      <div style="flex:1">
-        <strong>${r.name}</strong> <span class="region">${r.region}</span>
-        ${monsterControls}
+      <div style="display:flex;align-items:center">
+        <span class="station-num">${String(i+1).padStart(2,'0')}</span>
+        <strong>${r.name}</strong>
+        ${i===0 ? '<span class="badge" style="margin-left:6px">總起點</span>' : ''}
       </div>
-      <button class="secondary" style="padding:2px 6px;font-size:12px" onclick="removeRoute(${i})">移除</button>`;
+      ${next ? `<div class="help" style="margin:4px 0 0 36px">${next}</div>` : ''}
+      <div style="margin:6px 0 0 36px;font-size:13px">${tags}</div>
+      <div class="row" style="margin:6px 0 0 36px">
+        <span>停留</span>
+        <input type="number" value="${r.stay||15}" min="1" max="120" style="width:50px" onchange="route[${i}].stay=+this.value">
+        <span>分</span>
+        <button class="secondary" onclick="moveRoute(${i},-1)">上移</button>
+        <button class="secondary" onclick="moveRoute(${i},1)">下移</button>
+        <button class="secondary" onclick="route.splice(${i},1);renderRoute()">移除</button>
+      </div>`;
     list.appendChild(div);
   });
   document.getElementById('routeCount').textContent = `${route.length} 站`;
-  // simple drag reorder
-  let dragIndex = null;
-  list.querySelectorAll('.route-item').forEach(el => {
-    el.addEventListener('dragstart', e => { dragIndex = +el.dataset.index; });
-    el.addEventListener('dragover', e => e.preventDefault());
-    el.addEventListener('drop', e => {
-      e.preventDefault();
-      const to = +el.dataset.index;
-      if (dragIndex !== null && dragIndex !== to) {
-        const [item] = route.splice(dragIndex, 1);
-        route.splice(to, 0, item);
-        renderRoute();
-      }
-    });
-  });
 }
-function setRule(idx, name, role) {
-  if (route[idx]) route[idx].rules[name] = role;
-}
-function removeRoute(i) {
-  route.splice(i, 1);
+
+function moveRoute(i, dir) {
+  const j = i + dir;
+  if (j < 0 || j >= route.length) return;
+  [route[i], route[j]] = [route[j], route[i]];
   renderRoute();
 }
-function clearRoute() {
-  route = [];
-  renderRoute();
-}
+function clearRoute() { route = []; renderRoute(); }
 
-
-function parseJsonSafe(text, fallback) {
-  if (!text || !text.trim()) return fallback;
-  try { return JSON.parse(text); } catch (e) { return fallback; }
-}
-function buildItemSettings() {
-  const config = {};
-  const sections = new Set();
-  if (document.getElementById("priorityRare")?.checked) {
-    config.rarePickup = true;
-    sections.add("items");
-  }
-  const hp = (document.getElementById("hpPotions")?.value || "").split(/[,，]/).map(s=>s.trim()).filter(Boolean);
-  const sp = (document.getElementById("spPotions")?.value || "").split(/[,，]/).map(s=>s.trim()).filter(Boolean);
-  if (hp.length || sp.length) {
-    config.recovery = {};
-    if (hp.length) config.recovery.hpPotion = hp;
-    if (sp.length) config.recovery.spPotion = sp;
-    sections.add("recovery");
-  }
-  // Sell / Store actions
-  const sell = [], store = [];
-  for (const [name, action] of Object.entries(itemActions)) {
-    if (action === "sell") sell.push(name);
-    if (action === "store") store.push(name);
-  }
-  if (sell.length) { config.autoSell = sell; sections.add("items"); }
-  if (store.length) { config.autoStore = store; sections.add("items"); }
-  return { config, sections: [...sections] };
-}
-function buildMacros() {
-  const imported = parseJsonSafe(document.getElementById("macroImport")?.value, []);
-  let macros = Array.isArray(imported) ? imported : [];
-  if (document.getElementById("macroOverweight")?.checked) {
-    macros.push({ name: "超重回城", steps: [{ do: "return" }] });
-  }
-  if (document.getElementById("macroHolyWater")?.checked) {
-    macros.push({ name: "製作聖水", steps: [{ do: "skill", skill: "holywater" }] });
-  }
-  return macros.slice(0, 10);
-}
-
-function buildConfig(segment = route, segmentIndex = 0, total = 1) {
-  const interval = +document.getElementById('interval').value;
-  const leaveAfterMvp = document.getElementById('leaveAfterMvp').checked;
-  const skipMvpDown = document.getElementById('skipMvpDown').checked;
-  const stayForMvpMin = +document.getElementById('stayForMvpMin').value;
-  const bossWaitMin = +document.getElementById('bossWaitMin').value;
-
-  const maps = segment.map(r => r.id);
-  const mapRotation = {
-    enabled: true,
-    maps,
-    intervalMin: interval,
-    leaveAfterMvp,
-    skipMvpDown,
-    stayForMvp: true,
-    stayForMvpMin,
-    bossWait: bossWaitMin > 0,
-    bossWaitMin
-  };
-
-  // Monster rules for this segment
-  const monsterRules = [];
-  segment.forEach(r => {
-    Object.entries(r.rules || {}).forEach(([name, role]) => {
-      if (role !== 'ignore') {
-        monsterRules.push({ map: r.id, name, role });
-      }
-    });
-  });
-
-  // Escape settings
-  const escape = {
-    lowHp: document.getElementById('escapeLowHp')?.checked ?? true,
-    hpPct: +(document.getElementById('escapeHpPct')?.value || 30),
-    siege: document.getElementById('escapeSiege')?.checked ?? true,
-    avoidMvp: document.getElementById('escapeAvoidMvp')?.checked ?? false,
-    dangerMonsters: (document.getElementById('escapeDanger')?.value || '')
-      .split(/[,，]/).map(s => s.trim()).filter(Boolean)
-  };
-
-  const suffix = total > 1 ? `-第${segmentIndex+1}組` : '';
-  const partyMode = document.getElementById("partyMode")?.value || "leader";
-  const partySize = +(document.getElementById("partySize")?.value || 1);
-  const isLeader = partyMode === "leader";
-  const isSupport = partyMode === "support";
-
-  const item = buildItemSettings();
-  const macros = buildMacros();
-
-  const sections = new Set(["map", "macros"]);
-  if (!isSupport) sections.add("party");
-  item.sections.forEach(s => sections.add(s));
-
-  const config = {
-    mapRotation: isLeader ? mapRotation : { enabled: false, maps: [] },
-    lockMap: isLeader ? undefined : (segment[0]?.id || null),
-    monsterRules,
-    escape,
-  };
-  if (!isSupport) {
-    config.partyAssist = document.getElementById("partyAssist")?.checked ?? true;
-    config.partyAssistSkipEscape = document.getElementById("partyAssistSkipEscape")?.checked ?? true;
-  }
-  Object.assign(config, item.config);
-  if (macros.length) config.macros = macros;
-
-  return {
-    format: "ro-idle-autoconfig",
-    version: 1,
-    name: `MVP巡迴${suffix}-${new Date().toISOString().slice(0,10)}`,
-    sections: [...sections],
-    config,
-    notes: "完整巡迴配置（含組隊／道具／巨集）。超過12站已自動分組。",
-    routePreview: segment.map((r,i) => `${i+1}. ${r.name}（${Object.entries(r.rules||{}).filter(([,role])=>role!=='ignore').map(([n,role])=>n+(role==='primary'?'★':'')).join('、')}）`),
-    partyMode,
-    partySize
-  };
-}
-
-function buildAllConfigs() {
-  const MAX = 12;
-  if (route.length <= MAX) return [buildConfig(route, 0, 1)];
-  const groups = [];
-  for (let i = 0; i < route.length; i += MAX) {
-    groups.push(route.slice(i, i + MAX));
-  }
-  return groups.map((g, idx) => buildConfig(g, idx, groups.length));
-}
-
-function preview() {
-  if (!route.length) { alert('請先加入至少一張地圖'); return; }
-  const configs = buildAllConfigs();
-  const pre = document.getElementById('preview');
-  pre.textContent = configs.length === 1
-    ? JSON.stringify(configs[0], null, 2)
-    : configs.map((c,i) => `===== 配置 ${i+1}/${configs.length} =====\n` + JSON.stringify(c, null, 2)).join('\n\n');
-  pre.style.display = 'block';
-  document.getElementById('status').textContent = configs.length > 1
-    ? `已產生 ${configs.length} 份配置（超過 12 站自動分組）`
-    : '已產生預覽';
-}
-function download() {
-  if (!route.length) { alert('請先加入至少一張地圖'); return; }
-  const configs = buildAllConfigs();
-  if (configs.length === 1) {
-    const blob = new Blob([JSON.stringify(configs[0], null, 2)], {type: 'application/json'});
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `mvp-rotation-${Date.now()}.ro-idle.json`;
-    a.click();
-    document.getElementById('status').textContent = '已下載配置檔';
-  } else {
-    // Download multiple files sequentially (browser limitation; user can also copy)
-    configs.forEach((cfg, i) => {
-      setTimeout(() => {
-        const blob = new Blob([JSON.stringify(cfg, null, 2)], {type: 'application/json'});
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `mvp-rotation-part${i+1}-of-${configs.length}.ro-idle.json`;
-        a.click();
-      }, i * 400);
-    });
-    document.getElementById('status').textContent = `已觸發下載 ${configs.length} 份配置檔`;
-  }
-}
-function copyJson() {
-  if (!route.length) { alert('請先加入至少一張地圖'); return; }
-  const configs = buildAllConfigs();
-  const text = configs.length === 1
-    ? JSON.stringify(configs[0], null, 2)
-    : configs.map((c,i) => `===== 配置 ${i+1}/${configs.length} =====\n` + JSON.stringify(c, null, 2)).join('\n\n');
-  navigator.clipboard.writeText(text).then(() => {
-    document.getElementById('status').textContent = configs.length > 1
-      ? `已複製 ${configs.length} 份配置到剪貼簿`
-      : '已複製到剪貼簿';
-  });
-}
-
-document.getElementById('search').addEventListener('input', renderMapList);
-loadMaps();
-
-// ---- Item selection ----
-const COMMON_ITEMS = [
-  "白色藥水","紅色藥水","藍色藥水","黃色藥水","白色纖細藥水","紅色纖細藥水",
-  "蒼蠅翅膀","蝴蝶翅膀","天地樹葉子","白色藥草","紅色藥草","藍色藥草",
-  "蘋果","香蕉","胡蘿蔔","肉","蜂蜜","牛奶","蛋","麵包",
-  "金礦石","銀礦石","銅礦石","鐵","鋼鐵","神之金屬","鋁","華麗金屬",
-  "魔礦石","藍色魔力礦石","紅色魔力礦石","黃色魔力礦石",
-  "舊的藍箱","舊的紫箱","舊的卡片冊","神秘箱子","神秘紫箱",
-  "天使髮圈","光環","聖職之袍","巴風特的角","惡魔的角",
-  "卡片","裝備","材料","其他"
-];
-
-let itemActions = {}; // name -> "keep" | "sell" | "store"
-
-function getRouteDrops() {
-  // Simplified: return common items; in future can filter by actual map drops
-  if (document.getElementById("filterByRoute")?.checked && route.length) {
-    return COMMON_ITEMS.slice(0, 30); // placeholder for route-relevant
-  }
-  return COMMON_ITEMS;
-}
-
-function renderItemList() {
-  const q = (document.getElementById("itemSearch")?.value || "").toLowerCase();
-  const list = document.getElementById("itemList");
-  if (!list) return;
-  const items = getRouteDrops().filter(n => !q || n.toLowerCase().includes(q));
-  list.innerHTML = items.map(name => `
+function renderItems() {
+  const q = (document.getElementById('itemSearch').value || '').toLowerCase();
+  const cat = document.getElementById('itemCategory').value;
+  const list = document.getElementById('itemList');
+  let items = ITEMS;
+  if (cat !== 'all') items = items.filter(it => it.category === cat);
+  if (q) items = items.filter(it => it.name.toLowerCase().includes(q) || String(it.id).includes(q));
+  list.innerHTML = items.slice(0, 80).map(it => `
     <div class="item-row">
-      <span style="flex:1">${name}</span>
-      <select onchange="setItemAction('${name}', this.value)">
-        <option value="keep" ${itemActions[name]==="keep"?"selected":""}>保留</option>
-        <option value="sell" ${itemActions[name]==="sell"?"selected":""}>賣出</option>
-        <option value="store" ${itemActions[name]==="store"?"selected":""}>存倉</option>
+      <span style="flex:1">${it.name} <span class="help">${it.price ? '賣價 '+it.price.toLocaleString()+' Zeny' : ''}</span></span>
+      <select onchange="itemActions['${it.name}']=this.value" style="min-width:70px">
+        <option value="keep">不</option>
+        <option value="sell" ${itemActions[it.name]==='sell'?'selected':''}>賣</option>
+        <option value="store" ${itemActions[it.name]==='store'?'selected':''}>存</option>
+        <option value="priority" ${itemActions[it.name]==='priority'?'selected':''}>優</option>
       </select>
     </div>
-  `).join("") || "<div class='help'>無符合道具</div>";
+  `).join('') || '<div class="help" style="padding:8px">無符合</div>';
 }
-
-function setItemAction(name, action) {
-  itemActions[name] = action;
-}
-
-function refreshItemList() { renderItemList(); }
 
 function exportItems() {
-  const data = {
-    priorityRare: document.getElementById("priorityRare")?.checked,
-    hpPotions: document.getElementById("hpPotions")?.value || "",
-    spPotions: document.getElementById("spPotions")?.value || "",
-    actions: itemActions
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "item-settings.json";
+  const data = { actions: itemActions, filterByRoute: document.getElementById('filterByRoute').checked };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
+  a.download = 'item-settings.json';
   a.click();
 }
-
 function importItems(input) {
   const file = input.files?.[0];
   if (!file) return;
@@ -710,21 +376,57 @@ function importItems(input) {
     try {
       const data = JSON.parse(e.target.result);
       if (data.actions) itemActions = data.actions;
-      if (data.hpPotions) document.getElementById("hpPotions").value = data.hpPotions;
-      if (data.spPotions) document.getElementById("spPotions").value = data.spPotions;
-      if (typeof data.priorityRare === "boolean") document.getElementById("priorityRare").checked = data.priorityRare;
-      renderItemList();
-      alert("已匯入道具設定");
-    } catch (err) {
-      alert("匯入失敗：" + err.message);
-    }
+      renderItems();
+    } catch(err) { alert('匯入失敗'); }
   };
   reader.readAsText(file);
 }
 
-// Initialize item list when page loads
-setTimeout(renderItemList, 100);
+function buildConfig() {
+  const isLeader = currentRole === 'leader';
+  return {
+    format: "ro-idle-autoconfig",
+    version: 1,
+    name: `MVP巡迴-${new Date().toISOString().slice(0,10)}`,
+    partySize: +document.getElementById('partySize').value,
+    role: currentRole,
+    mapRotation: {
+      enabled: isLeader,
+      maps: route.map(r => r.id),
+      intervalMin: +document.getElementById('interval').value,
+      leaveAfterMvp: document.getElementById('leaveAfterMvp').checked,
+      skipMvpDown: document.getElementById('skipRespawn').checked,
+      stayForMvpMin: +document.getElementById('stayMin').value
+    },
+    stations: route.map((r,i) => ({
+      order: i+1,
+      id: r.id,
+      name: r.name,
+      stayMin: r.stay || 15,
+      monsters: r.monsters
+    })),
+    itemActions,
+    macros: (() => {
+      try { return JSON.parse(document.getElementById('macroJson').value || '[]'); } catch { return []; }
+    })()
+  };
+}
 
+function downloadConfig() {
+  const cfg = buildConfig();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)], {type:'application/json'}));
+  a.download = `mvp-rotation-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  document.getElementById('status').textContent = '已下載';
+}
+function copyConfig() {
+  navigator.clipboard.writeText(JSON.stringify(buildConfig(), null, 2));
+  document.getElementById('status').textContent = '已複製到剪貼簿';
+}
+
+renderMaps();
+renderItems();
 </script>
 </body>
 </html>
