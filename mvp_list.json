@@ -1,0 +1,1122 @@
+[
+  {
+    "id": 2075,
+    "name": "Ragunta",
+    "level": 1,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3505,
+    "name": "Big Eggring",
+    "level": 25,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3810,
+    "name": "King Poring",
+    "level": 35,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1087,
+    "name": "Orc Hero",
+    "level": 50,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1147,
+    "name": "Maya",
+    "level": 55,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1190,
+    "name": "Orc Lord",
+    "level": 55,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1115,
+    "name": "Eddga",
+    "level": 65,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1086,
+    "name": "Golden Thief Bug",
+    "level": 65,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1038,
+    "name": "Osiris",
+    "level": 68,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1511,
+    "name": "Amon Ra",
+    "level": 69,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1159,
+    "name": "Phreeoni",
+    "level": 71,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1389,
+    "name": "Dracula",
+    "level": 75,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1046,
+    "name": "Doppelganger",
+    "level": 77,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1059,
+    "name": "Mistress",
+    "level": 78,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1150,
+    "name": "Moonlight Flower",
+    "level": 79,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1688,
+    "name": "Lady Tanee",
+    "level": 80,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1039,
+    "name": "Baphomet",
+    "level": 81,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1980,
+    "name": "Kublin",
+    "level": 85,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1157,
+    "name": "Pharaoh",
+    "level": 85,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1957,
+    "name": "Entweihen Crothen",
+    "level": 90,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1112,
+    "name": "Drake",
+    "level": 91,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1251,
+    "name": "Stormy Knight",
+    "level": 92,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2068,
+    "name": "Boitata",
+    "level": 93,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2156,
+    "name": "Leak",
+    "level": 94,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1373,
+    "name": "Lord of the Dead",
+    "level": 94,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2194,
+    "name": "Giant Octopus",
+    "level": 95,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1272,
+    "name": "Dark Lord",
+    "level": 96,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1885,
+    "name": "Gopinich",
+    "level": 97,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1518,
+    "name": "White Lady",
+    "level": 97,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1252,
+    "name": "Hatii",
+    "level": 98,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1779,
+    "name": "Ktullanux",
+    "level": 98,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1766,
+    "name": "Angeling",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1502,
+    "name": "Bring it on!",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1767,
+    "name": "Deviling",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1813,
+    "name": "Hydrolancer",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2442,
+    "name": "King of the Alley",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1956,
+    "name": "Naght Sieger",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1708,
+    "name": "Thanatos Phantom",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2441,
+    "name": "The Last One",
+    "level": 99,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2187,
+    "name": "Gloomy Coelacanth",
+    "level": 100,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3658,
+    "name": "Lich Lord",
+    "level": 100,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2352,
+    "name": "RSX 0805",
+    "level": 100,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1623,
+    "name": "RSX-0806",
+    "level": 100,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1492,
+    "name": "Samurai Specter",
+    "level": 100,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2188,
+    "name": "Weird Coelacanth",
+    "level": 100,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3426,
+    "name": "Infinite Eddga",
+    "level": 101,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3000,
+    "name": "Morocc Necromancer",
+    "level": 101,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3427,
+    "name": "Infinite Osiris",
+    "level": 103,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1418,
+    "name": "Evil Snake Lord",
+    "level": 105,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3428,
+    "name": "Infinite Phreeoni",
+    "level": 105,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3429,
+    "name": "Infinite Orc Hero",
+    "level": 107,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3430,
+    "name": "Infinite Tao Gunka",
+    "level": 109,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3628,
+    "name": "Heart Hunter Ebel",
+    "level": 110,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1583,
+    "name": "Tao Gunka",
+    "level": 110,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1312,
+    "name": "Turtle General",
+    "level": 110,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3633,
+    "name": "Venomous Chimera",
+    "level": 110,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1785,
+    "name": "Atroce",
+    "level": 113,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3450,
+    "name": "Bijou",
+    "level": 115,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20346,
+    "name": "Miguel",
+    "level": 115,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2022,
+    "name": "Nidhoggur's Shadow",
+    "level": 117,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3758,
+    "name": "Angry Moonlight Flower",
+    "level": 118,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20340,
+    "name": "EL1-A17T",
+    "level": 118,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3621,
+    "name": "Pet Child",
+    "level": 120,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2202,
+    "name": "Kraken",
+    "level": 124,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1734,
+    "name": "Kiel D-01",
+    "level": 125,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1685,
+    "name": "Vesper",
+    "level": 128,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3181,
+    "name": "Captain Ferlock",
+    "level": 130,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3796,
+    "name": "Awakened Ktullanux",
+    "level": 135,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1719,
+    "name": "Detardeurus",
+    "level": 135,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2131,
+    "name": "Lost Dragon",
+    "level": 135,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20620,
+    "name": "Red Pepper",
+    "level": 135,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2107,
+    "name": "Fallen Bishop Hibram",
+    "level": 138,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1871,
+    "name": "Falling Bishop",
+    "level": 138,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20659,
+    "name": "Pitaya Boss",
+    "level": 138,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3757,
+    "name": "Dracula of Rage",
+    "level": 139,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1768,
+    "name": "Gloom Under Night",
+    "level": 139,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20642,
+    "name": "Sweety",
+    "level": 139,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3073,
+    "name": "Awakened Ferre",
+    "level": 140,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2165,
+    "name": "Gold Queen Scaraba",
+    "level": 140,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2087,
+    "name": "Scaraba Queen",
+    "level": 140,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2341,
+    "name": "2011 RWC Boss",
+    "level": 141,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2249,
+    "name": "Angry Student Pyuriel",
+    "level": 141,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1658,
+    "name": "Egnigem Cenia",
+    "level": 141,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1751,
+    "name": "Valkyrie Randgris",
+    "level": 141,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2253,
+    "name": "General Daehyun",
+    "level": 142,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2255,
+    "name": "Dark Guardian Kades",
+    "level": 143,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2362,
+    "name": "Amon Ra (Nightmare)",
+    "level": 145,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3124,
+    "name": "Charleston 3",
+    "level": 145,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20667,
+    "name": "Silva Papilia",
+    "level": 145,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2251,
+    "name": "Gioia",
+    "level": 146,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1832,
+    "name": "Ifrit",
+    "level": 146,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1874,
+    "name": "Beelzebub",
+    "level": 147,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2476,
+    "name": "Amdarais",
+    "level": 150,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2475,
+    "name": "Corrupted Soul",
+    "level": 150,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2319,
+    "name": "Buwaya",
+    "level": 151,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2942,
+    "name": "Evil Fanatics",
+    "level": 151,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1917,
+    "name": "Wounded Morocc",
+    "level": 151,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2483,
+    "name": "Nightmare Baphomet",
+    "level": 154,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2534,
+    "name": "Blue Faceworm Queen",
+    "level": 155,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2529,
+    "name": "Faceworm Queen",
+    "level": 155,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2533,
+    "name": "Green Faceworm Queen",
+    "level": 155,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2189,
+    "name": "Mutant Coelacanth",
+    "level": 155,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2532,
+    "name": "Red Faceworm Queen",
+    "level": 155,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2190,
+    "name": "Violent Coelacanth",
+    "level": 155,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2535,
+    "name": "Yellow Faceworm Queen",
+    "level": 155,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3741,
+    "name": "Spider Chariot",
+    "level": 158,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3029,
+    "name": "Reaper Yanku",
+    "level": 159,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1647,
+    "name": "Assassin Cross Eremes",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2996,
+    "name": "Celine Kimi",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2238,
+    "name": "Champion Chen",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2240,
+    "name": "Clown Alphoccio",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2236,
+    "name": "Creator Flamel",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2564,
+    "name": "Fenrir",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2241,
+    "name": "Gypsy Trentini",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1649,
+    "name": "High Priest Margaretha",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1651,
+    "name": "High Wizard Kathryne",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1646,
+    "name": "Lord Knight Seyren",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2235,
+    "name": "Paladin Randel",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2237,
+    "name": "Professor Celia",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3190,
+    "name": "Sarah Irene",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1650,
+    "name": "Sniper Cecil",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 2239,
+    "name": "Stalker Gertie",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3473,
+    "name": "Stefan.J.E.Wolf",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 1648,
+    "name": "Whitesmith Howard",
+    "level": 160,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3804,
+    "name": "Ominous Turtle General",
+    "level": 165,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3254,
+    "name": "T_W_O",
+    "level": 165,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20648,
+    "name": "Boss Meow",
+    "level": 168,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20273,
+    "name": "Ancient Tao Gunka",
+    "level": 169,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20277,
+    "name": "Ancient Wootan Defender",
+    "level": 169,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3074,
+    "name": "Time Holder",
+    "level": 170,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20381,
+    "name": "R48-85-Bestia",
+    "level": 174,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3097,
+    "name": "Despair God Morroc",
+    "level": 175,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 21395,
+    "name": "Silent Maya",
+    "level": 175,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 21314,
+    "name": "Schulang",
+    "level": 185,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20621,
+    "name": "Senior Red Pepper",
+    "level": 185,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 21317,
+    "name": "Twisted God Freyja",
+    "level": 185,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3241,
+    "name": "Genetic Flamel",
+    "level": 186,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3245,
+    "name": "Minstrel Alphoccio",
+    "level": 186,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3246,
+    "name": "Wanderer Trentini",
+    "level": 186,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3221,
+    "name": "Arch Bishop Margaretha",
+    "level": 187,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3223,
+    "name": "Mechanic Howard",
+    "level": 187,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3224,
+    "name": "Warlock Kathryne",
+    "level": 187,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20419,
+    "name": "Rigid Muspellskoll",
+    "level": 188,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3240,
+    "name": "Royal Guard Randel",
+    "level": 188,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3244,
+    "name": "Shadow Chaser Gertie",
+    "level": 188,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3242,
+    "name": "Sorcerer Celia",
+    "level": 188,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3243,
+    "name": "Sura Chen",
+    "level": 188,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3220,
+    "name": "Guillotine Cross Eremes",
+    "level": 189,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3222,
+    "name": "Ranger Cecil",
+    "level": 189,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 3225,
+    "name": "Rune Knight Seyren",
+    "level": 189,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20422,
+    "name": "Corrupted Dark Lord",
+    "level": 194,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20421,
+    "name": "Corrupted Spider Queen",
+    "level": 195,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20668,
+    "name": "Gran Papilia",
+    "level": 195,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20601,
+    "name": "Jewel Ungoliant",
+    "level": 197,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20811,
+    "name": "Deep Sea Kraken",
+    "level": 204,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20843,
+    "name": "Deep Sea Witch",
+    "level": 205,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 21301,
+    "name": "Burning Fang",
+    "level": 212,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20934,
+    "name": "R001-Bestia",
+    "level": 215,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20928,
+    "name": "The One",
+    "level": 245,
+    "class": "Boss",
+    "is_mvp": true
+  },
+  {
+    "id": 20943,
+    "name": "Death Witch",
+    "level": 255,
+    "class": "Boss",
+    "is_mvp": true
+  }
+]
