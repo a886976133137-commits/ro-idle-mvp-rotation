@@ -156,6 +156,37 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     </div>
   </section>
 
+
+  <section>
+    <h2>組隊模式</h2>
+    <p class="help">帶隊角色開啟地圖輪替；協助／輔助角色固定第 1 站、關閉自身輪替並跟隨隊長。</p>
+    <div class="row">
+      <label>角色用途
+        <select id="partyMode">
+          <option value="leader">帶隊角色</option>
+          <option value="assist">協助角色</option>
+          <option value="support">輔助角色</option>
+        </select>
+      </label>
+      <label>隊伍總人數（含自己）
+        <select id="partySize">
+          <option value="1">1 人（單人）</option>
+          <option value="2">2 人</option>
+          <option value="3">3 人</option>
+          <option value="4">4 人</option>
+          <option value="5">5 人</option>
+          <option value="6">6 人</option>
+          <option value="8">8 人</option>
+          <option value="12">12 人</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="partyAssist" checked> 啟用組隊協助（partyAssist）</label>
+      <label><input type="checkbox" id="partyAssistSkipEscape" checked> 組隊時跳過部分逃生判斷</label>
+    </div>
+  </section>
+
   <div class="grid-2">
     <section>
       <h2>2. 選擇地圖（含 MVP／Boss）</h2>
@@ -206,6 +237,42 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     </div>
   </section>
 
+
+  <section>
+    <h2>道具設定（選填）</h2>
+    <p class="help">可貼上從遊戲或帳號櫃匯出的道具設定 JSON，會一併寫入配置。未貼上時僅套用下方簡易設定。</p>
+    <div class="row">
+      <label style="flex:1">
+        匯入道具設定 JSON（選填）
+        <textarea id="itemImport" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder='貼上完整道具設定 JSON 或 {"autoSell":[],"recovery":{...}}'></textarea>
+      </label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="priorityRare" checked> 優先撿取稀有掉落</label>
+      <label>自動喝 HP 藥水名稱（逗號分隔）
+        <input id="hpPotions" type="text" placeholder="例：白色藥水,紅色藥水" style="min-width:180px">
+      </label>
+      <label>自動喝 SP 藥水名稱
+        <input id="spPotions" type="text" placeholder="例：藍色藥水" style="min-width:140px">
+      </label>
+    </div>
+  </section>
+
+  <section>
+    <h2>巨集設定（選填）</h2>
+    <p class="help">可貼上巨集 JSON 陣列（最多 10 條）。或使用下方簡易預設。</p>
+    <div class="row">
+      <label style="flex:1">
+        匯入巨集 JSON 陣列（選填）
+        <textarea id="macroImport" rows="4" style="width:100%;font-family:monospace;font-size:12px" placeholder='[{"name":"超重回城","steps":[{"do":"return"}]}]'></textarea>
+      </label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="macroOverweight"> 加入「超重回城」巨集</label>
+      <label><input type="checkbox" id="macroHolyWater"> 加入「製作聖水」巨集（僅供參考）</label>
+    </div>
+  </section>
+
   <section>
     <h2>4. 產生與下載</h2>
     <div class="actions">
@@ -220,11 +287,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   <section>
     <h2>使用說明</h2>
     <ul class="help" style="margin:0; padding-left:18px;">
-      <li>本工具專注於「純巡迴 MVP 配置」，產生的 JSON 可匯入 ro-idle.app 的掛機設定或帳號櫃工具。</li>
-      <li>官方地圖輪替：單份最多 12 站；超過時自動分組串接（每組獨立配置，可分別匯入或依序切換）。</li>
-      <li>每站可微調怪物目標（主攻／一般／順路／忽略），預設該圖 MVP／Boss 為主攻。</li>
-      <li>支援基本逃生設定（低血量飛走、圍毆逃生、避開指定怪）。</li>
-      <li>資料來源基於原專案的地圖目錄（約 68 張含 MVP／Boss 的地圖）。</li>
+      <li>完整支援官方地圖輪替、怪物個別規則、組隊模式（帶隊／協助／輔助）、道具設定匯入、巨集設定。</li>
+      <li>官方地圖輪替：單份最多 12 站；超過時自動分組串接。</li>
+      <li>組隊時：帶隊角色開啟輪替；協助／輔助角色固定第 1 站並跟隨。</li>
+      <li>可匯入遊戲匯出的道具設定與巨集 JSON，會一併寫入最終配置。</li>
+      <li>資料來源基於原專案的地圖目錄。</li>
     </ul>
   </section>
 </div>
@@ -367,6 +434,41 @@ function clearRoute() {
   renderRoute();
 }
 
+
+function parseJsonSafe(text, fallback) {
+  if (!text || !text.trim()) return fallback;
+  try { return JSON.parse(text); } catch (e) { return fallback; }
+}
+function buildItemSettings() {
+  const imported = parseJsonSafe(document.getElementById("itemImport")?.value, null);
+  const config = imported && typeof imported === "object" ? {...imported} : {};
+  const sections = new Set(imported?.sections || []);
+  if (document.getElementById("priorityRare")?.checked) {
+    config.rarePickup = true;
+    sections.add("items");
+  }
+  const hp = (document.getElementById("hpPotions")?.value || "").split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  const sp = (document.getElementById("spPotions")?.value || "").split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+  if (hp.length || sp.length) {
+    config.recovery = config.recovery || {};
+    if (hp.length) config.recovery.hpPotion = hp;
+    if (sp.length) config.recovery.spPotion = sp;
+    sections.add("recovery");
+  }
+  return { config, sections: [...sections] };
+}
+function buildMacros() {
+  const imported = parseJsonSafe(document.getElementById("macroImport")?.value, []);
+  let macros = Array.isArray(imported) ? imported : [];
+  if (document.getElementById("macroOverweight")?.checked) {
+    macros.push({ name: "超重回城", steps: [{ do: "return" }] });
+  }
+  if (document.getElementById("macroHolyWater")?.checked) {
+    macros.push({ name: "製作聖水", steps: [{ do: "skill", skill: "holywater" }] });
+  }
+  return macros.slice(0, 10);
+}
+
 function buildConfig(segment = route, segmentIndex = 0, total = 1) {
   const interval = +document.getElementById('interval').value;
   const leaveAfterMvp = document.getElementById('leaveAfterMvp').checked;
@@ -408,15 +510,41 @@ function buildConfig(segment = route, segmentIndex = 0, total = 1) {
   };
 
   const suffix = total > 1 ? `-第${segmentIndex+1}組` : '';
+  const partyMode = document.getElementById("partyMode")?.value || "leader";
+  const partySize = +(document.getElementById("partySize")?.value || 1);
+  const isLeader = partyMode === "leader";
+  const isSupport = partyMode === "support";
+
+  const item = buildItemSettings();
+  const macros = buildMacros();
+
+  const sections = new Set(["map", "macros"]);
+  if (!isSupport) sections.add("party");
+  item.sections.forEach(s => sections.add(s));
+
+  const config = {
+    mapRotation: isLeader ? mapRotation : { enabled: false, maps: [] },
+    lockMap: isLeader ? undefined : (segment[0]?.id || null),
+    monsterRules,
+    escape,
+  };
+  if (!isSupport) {
+    config.partyAssist = document.getElementById("partyAssist")?.checked ?? true;
+    config.partyAssistSkipEscape = document.getElementById("partyAssistSkipEscape")?.checked ?? true;
+  }
+  Object.assign(config, item.config);
+  if (macros.length) config.macros = macros;
+
   return {
     format: "ro-idle-autoconfig",
     version: 1,
     name: `MVP巡迴${suffix}-${new Date().toISOString().slice(0,10)}`,
-    mapRotation,
-    monsterRules,
-    escape,
-    notes: "由純淨版巡迴MVP配置產生器產生（含怪物規則與逃生設定）。超過12站已自動分組。",
-    routePreview: segment.map((r,i) => `${i+1}. ${r.name}（${Object.entries(r.rules||{}).filter(([,role])=>role!=='ignore').map(([n,role])=>n+(role==='primary'?'★':'')).join('、')}）`)
+    sections: [...sections],
+    config,
+    notes: "完整巡迴配置（含組隊／道具／巨集）。超過12站已自動分組。",
+    routePreview: segment.map((r,i) => `${i+1}. ${r.name}（${Object.entries(r.rules||{}).filter(([,role])=>role!=='ignore').map(([n,role])=>n+(role==='primary'?'★':'')).join('、')}）`),
+    partyMode,
+    partySize
   };
 }
 
