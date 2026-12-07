@@ -4493,7 +4493,7 @@ function renderLootItems() {
   const query = value("loot-search").trim().toLowerCase();
   const filter = value("loot-filter");
   const category = lootCategory;
-  const routeDrops = checked("loot-route-only") ? routeDropIds() : null;
+  const routeDrops = (checked("loot-route-only") && route.length) ? routeDropIds() : null;
   const handling = id => sell.has(id) ? "sell" : store.has(id) ? "store" : "none";
   const supplied = new Set([...warehouse.keys(), ...shop.keys()]);
   const autoUsed = new Set([...hpItems, ...spItems, ...buffItems]);
