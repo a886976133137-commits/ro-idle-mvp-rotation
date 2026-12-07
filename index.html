@@ -98,6 +98,36 @@ details summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
       <div style="margin-top:8px">
         <label><input type="checkbox" id="customRules" checked> 啟用自訂攻擊、逃生與選怪規則</label>
       </div>
+      <div style="margin-top:12px;padding-top:8px;border-top:1px solid var(--line)">
+        <label><input type="checkbox" id="whitelistOnly" checked> 只找我在地圖裡勾選的怪物</label>
+        <p class="help">白名單限制主動選怪。被其他怪攻擊時，仍依牠的怪物規則處理。</p>
+      </div>
+      <details style="margin-top:8px">
+        <summary>進階選怪條件</summary>
+        <div style="margin-top:8px">
+          <p class="help">可限制怪物等級、避開主動怪，並指定符合條件的怪物依什麼順序挑選。</p>
+          <div class="row">
+            <label style="flex:1">符合條件的怪物先選哪隻
+              <select id="priorityMode">
+                <option value="drops">優先掉落</option>
+                <option value="level">優先高等級</option>
+                <option value="nearest">優先最近</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>怪物最低等級（0 為不限）
+              <input type="number" id="minLevel" value="0" min="0" max="200" style="width:70px">
+            </label>
+            <label>怪物最高等級（0 為不限）
+              <input type="number" id="maxLevel" value="0" min="0" max="200" style="width:70px">
+            </label>
+          </div>
+          <div class="row">
+            <label><input type="checkbox" id="avoidAggressive"> 避開主動怪</label>
+          </div>
+        </div>
+      </details>
       <div class="row" style="margin-top:8px">
         <div style="flex:1;border:1px solid var(--line);border-radius:8px;padding:8px">
           <strong>勾選的怪物</strong>
@@ -406,6 +436,13 @@ function buildConfig() {
       monsters: r.monsters
     })),
     itemActions,
+    monsterSelection: {
+      whitelistOnly: document.getElementById('whitelistOnly')?.checked ?? true,
+      priorityMode: document.getElementById('priorityMode')?.value || 'drops',
+      minLevel: +(document.getElementById('minLevel')?.value || 0),
+      maxLevel: +(document.getElementById('maxLevel')?.value || 0),
+      avoidAggressive: document.getElementById('avoidAggressive')?.checked ?? false
+    },
     macros: (() => {
       try { return JSON.parse(document.getElementById('macroJson').value || '[]'); } catch { return []; }
     })()
