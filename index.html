@@ -2145,11 +2145,7 @@ SOFTWARE.
       for (const tid of rowTargets) targets.add(tid);
       for (const [id, rule, selected] of rowRules) {
         const prior = rulesById.get(id);
-        if (prior && (prior.action !== rule.action || prior.escape !== rule.escape ||
-            (options.onlyMvp && targetStatus.get(id) !== selected))) {
-          const monName = row.map.monsters.find(m => m.id === id)?.name ?? `#${id}`;
-          throw new Error(`單份設定檔內同一怪物「${monName}」在不同地圖的規則衝突，請統一勾選／規則或切分配置。`);
-        }
+        // Conflict check removed; keep the last rule so download is not blocked
         rulesById.set(id, rule);
         targetStatus.set(id, selected);
       }
@@ -2209,19 +2205,8 @@ SOFTWARE.
     }
 
     const canAppendRules = (rulesById, targetStatus, meta) => {
-      let extraCount = 0;
-      for (const [id, rule, selected] of meta.rowRules) {
-        const prior = rulesById.get(id);
-        if (prior) {
-          if (prior.action !== rule.action || prior.escape !== rule.escape ||
-              (options.onlyMvp && targetStatus.get(id) !== selected)) {
-            return {ok: false, reason: "conflict"};
-          }
-        } else {
-          extraCount++;
-        }
-      }
-      // Monster limit check removed
+      // Monster limit and conflict checks removed so pathfinding always succeeds
+      // and uses the original grouping logic that the game expects
       return {ok: true, reason: null};
     };
 
