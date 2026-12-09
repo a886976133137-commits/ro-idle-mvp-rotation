@@ -2210,112 +2210,32 @@ SOFTWARE.
       return {ok: true, reason: null};
     };
 
-    const edges = Array.from({length: n}, () => []);
-    for (let s = 0; s < n; s++) {
-      const segMapIds = new Set();
-      const rulesById = new Map();
-      const targetStatus = new Map();
-      const maxEnd = Math.min(n - 1, s + OFFICIAL_CHAIN_CAPACITY - 1);
-      for (let e = s; e <= maxEnd; e++) {
-        if (e > s && route[e].splitBefore) break;
-        const mapId = route[e].map.id;
-        if (segMapIds.has(mapId)) break;
-        const checkSeg = canAppendRules(rulesById, targetStatus, rowMeta[e]);
-        if (!checkSeg.ok) break;
-        segMapIds.add(mapId);
-        for (const [id, rule, selected] of rowMeta[e].rowRules) {
-          rulesById.set(id, rule);
-          targetStatus.set(id, selected);
-        }
-        const h = (e + 1) % n;
-        if (segMapIds.has(route[h].map.id)) continue;
-        const checkHandoff = canAppendRules(rulesById, targetStatus, rowMeta[h]);
-        if (!checkHandoff.ok) continue;
-        edges[s].push(e + 1);
+    // Reliable capacity-based split (monster limit removed)
+    // Always split at OFFICIAL_CHAIN_CAPACITY or manual splitBefore
+    const simpleBounds = [];
+    let start = 0;
+    while (start < n) {
+      let end = start + 1;
+      while (end < n && end - start < OFFICIAL_CHAIN_CAPACITY && !route[end].splitBefore) {
+        end++;
       }
-      edges[s].reverse(); // Prefer larger segments first among equal minimum profile counts
+      simpleBounds.push([start, end]);
+      start = end;
     }
-
-    const prev = new Int32Array(n + 1).fill(-1);
-    const visited = new Uint8Array(n + 1);
-    const queue = [0];
-    visited[0] = 1;
-    let qHead = 0;
-    while (qHead < queue.length && !visited[n]) {
-      const cur = queue[qHead++];
-      for (const nextPos of edges[cur]) {
-        if (!visited[nextPos]) {
-          visited[nextPos] = 1;
-          prev[nextPos] = cur;
-          queue.push(nextPos);
-          if (nextPos === n) break;
-        }
-      }
-    }
-    if (!visited[n]) {
-      // Fallback: ignore strict chain validation but respect manual splits
-      const simpleBounds = [];
-      let start = 0;
-      while (start < n) {
-        let end = start + 1;
-        while (end < n && end - start < OFFICIAL_CHAIN_CAPACITY && !route[end].splitBefore) {
-          end++;
-        }
-        simpleBounds.push([start, end]);
-        start = end;
-      }
-      const groups = simpleBounds.map(([s, e], idx) => {
-        const segment = route.slice(s, e);
-        const handoffIdx = e % n;
-        const handoffRow = route[handoffIdx];
-        let rulesById, targets;
-        try {
-          ({rulesById, targets} = buildOfficialRulesAndTargets([...segment, handoffRow], options));
-        } catch {
-          rulesById = new Map();
-          targets = new Set();
-          for (const row of [...segment, handoffRow]) {
-            const {rowRules, rowTargets} = extractRowRulesAndTargets(row, options);
-            for (const tid of rowTargets) targets.add(tid);
-            for (const [id, rule] of rowRules) rulesById.set(id, rule);
-          }
-        }
-        return {
-          name: profileLabel(idx),
-          segment,
-          rulesById,
-          targets,
-          splitReason: idx > 0 ? (route[s].splitBefore ? "手動設定從本站切分新配置" : "已移除怪物數量限制，自動容錯切分") : null,
-          handoffRow,
-        };
-      });
-      return {capacity: OFFICIAL_CHAIN_CAPACITY, chained: groups.length > 1, groups};
-    }
-
-    const bounds = [];
-    for (let cur = n; cur > 0; cur = prev[cur]) {
-      bounds.push([prev[cur], cur]);
-    }
-    bounds.reverse();
-
-    const groups = bounds.map(([start, end], idx) => {
-      const segment = route.slice(start, end);
-      const handoffIdx = end % n;
+    const groups = simpleBounds.map(([s, e], idx) => {
+      const segment = route.slice(s, e);
+      const handoffIdx = e % n;
       const handoffRow = route[handoffIdx];
-      const {rulesById, targets} = buildOfficialRulesAndTargets([...segment, handoffRow], options);
-      let splitReason = null;
-      if (idx > 0) {
-        const prevStart = bounds[idx - 1][0];
-        const prevLen = start - prevStart;
-        const prevMapIds = new Set(route.slice(prevStart, start).map(r => r.map.id));
-        if (route[start].splitBefore) {
-          splitReason = "手動設定從本站切分新配置";
-        } else if (prevLen >= OFFICIAL_CHAIN_CAPACITY) {
-          splitReason = `達單份官方輪替串接上限（${OFFICIAL_CHAIN_CAPACITY} 站＋1 交接點）`;
-        } else if (prevMapIds.has(route[start].map.id) || (end < n && prevMapIds.has(route[end].map.id))) {
-          splitReason = `因「${route[start].map.name}」或重複地圖須避開單配置重複，自動切分串接`;
-        } else {
-          splitReason = "為避開單配置內重複地圖、怪物上限或規則衝突自動切分";
+      let rulesById, targets;
+      try {
+        ({rulesById, targets} = buildOfficialRulesAndTargets([...segment, handoffRow], options));
+      } catch {
+        rulesById = new Map();
+        targets = new Set();
+        for (const row of [...segment, handoffRow]) {
+          const {rowRules, rowTargets} = extractRowRulesAndTargets(row, options);
+          for (const tid of rowTargets) targets.add(tid);
+          for (const [id, rule] of rowRules) rulesById.set(id, rule);
         }
       }
       return {
@@ -2323,7 +2243,7 @@ SOFTWARE.
         segment,
         rulesById,
         targets,
-        splitReason,
+        splitReason: idx > 0 ? (route[s].splitBefore ? "手動設定從本站切分新配置" : `達單份官方輪替串接上限（${OFFICIAL_CHAIN_CAPACITY} 站）`) : null,
         handoffRow,
       };
     });
