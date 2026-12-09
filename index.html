@@ -2268,17 +2268,17 @@ SOFTWARE.
       }
     }
     if (!visited[n]) {
-      // Fallback: ignore strict chain validation (monster limit / conflicts removed)
-      // Force a simple sequential split so download is not blocked
+      // Fallback: ignore strict chain validation but respect manual splits
       const simpleBounds = [];
       let start = 0;
       while (start < n) {
-        const end = Math.min(start + OFFICIAL_CHAIN_CAPACITY, n);
+        let end = start + 1;
+        while (end < n && end - start < OFFICIAL_CHAIN_CAPACITY && !route[end].splitBefore) {
+          end++;
+        }
         simpleBounds.push([start, end]);
         start = end;
       }
-      // Reuse the groups building below by setting prev artificially
-      // We'll handle by constructing groups directly and return early
       const groups = simpleBounds.map(([s, e], idx) => {
         const segment = route.slice(s, e);
         const handoffIdx = e % n;
@@ -2287,7 +2287,6 @@ SOFTWARE.
         try {
           ({rulesById, targets} = buildOfficialRulesAndTargets([...segment, handoffRow], options));
         } catch {
-          // If conflict, still produce a basic group without strict rules
           rulesById = new Map();
           targets = new Set();
           for (const row of [...segment, handoffRow]) {
@@ -2301,7 +2300,7 @@ SOFTWARE.
           segment,
           rulesById,
           targets,
-          splitReason: idx > 0 ? "已移除怪物數量限制，自動容錯切分" : null,
+          splitReason: idx > 0 ? (route[s].splitBefore ? "手動設定從本站切分新配置" : "已移除怪物數量限制，自動容錯切分") : null,
           handoffRow,
         };
       });
