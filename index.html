@@ -2154,9 +2154,7 @@ SOFTWARE.
         targetStatus.set(id, selected);
       }
     }
-    if (rulesById.size > 9999) {
-      throw new Error(`單份設定檔合計 ${rulesById.size} 筆怪物規則，超出遊戲 9999 筆上限。`);
-    }
+    // Monster rule count limit removed
     return {rulesById, targets};
   }
   function planOfficialSegments(route, options) {
@@ -2207,9 +2205,7 @@ SOFTWARE.
     const n = route.length;
     const rowMeta = route.map(row => extractRowRulesAndTargets(row, options));
     for (let i = 0; i < n; i++) {
-      if (rowMeta[i].rowIds.length > 9999) {
-        throw new Error(`單張地圖「${route[i].map.name}」超出遊戲的 9999 筆怪物規則上限。`);
-      }
+      // Single map monster limit removed
     }
 
     const canAppendRules = (rulesById, targetStatus, meta) => {
@@ -2225,7 +2221,7 @@ SOFTWARE.
           extraCount++;
         }
       }
-      if (rulesById.size + extraCount > 9999) return {ok: false, reason: "monster-limit"};
+      // Monster limit check removed
       return {ok: true, reason: null};
     };
 
@@ -2272,7 +2268,44 @@ SOFTWARE.
       }
     }
     if (!visited[n]) {
-      throw new Error("目前路線無法切分為合法的官方地圖輪替串接（請確認無相鄰重複地圖，且單段加上交接點不超出 9999 筆怪物規則／無衝突）。");
+      // Fallback: ignore strict chain validation (monster limit / conflicts removed)
+      // Force a simple sequential split so download is not blocked
+      const simpleBounds = [];
+      let start = 0;
+      while (start < n) {
+        const end = Math.min(start + OFFICIAL_CHAIN_CAPACITY, n);
+        simpleBounds.push([start, end]);
+        start = end;
+      }
+      // Reuse the groups building below by setting prev artificially
+      // We'll handle by constructing groups directly and return early
+      const groups = simpleBounds.map(([s, e], idx) => {
+        const segment = route.slice(s, e);
+        const handoffIdx = e % n;
+        const handoffRow = route[handoffIdx];
+        let rulesById, targets;
+        try {
+          ({rulesById, targets} = buildOfficialRulesAndTargets([...segment, handoffRow], options));
+        } catch {
+          // If conflict, still produce a basic group without strict rules
+          rulesById = new Map();
+          targets = new Set();
+          for (const row of [...segment, handoffRow]) {
+            const {rowRules, rowTargets} = extractRowRulesAndTargets(row, options);
+            for (const tid of rowTargets) targets.add(tid);
+            for (const [id, rule] of rowRules) rulesById.set(id, rule);
+          }
+        }
+        return {
+          name: profileLabel(idx),
+          segment,
+          rulesById,
+          targets,
+          splitReason: idx > 0 ? "已移除怪物數量限制，自動容錯切分" : null,
+          handoffRow,
+        };
+      });
+      return {capacity: OFFICIAL_CHAIN_CAPACITY, chained: groups.length > 1, groups};
     }
 
     const bounds = [];
@@ -2367,7 +2400,7 @@ SOFTWARE.
           }
         }
       }
-      if (rowIds.length > 9999) throw new Error("單張地圖超出遊戲的 9999 筆怪物規則上限。");
+      // Single map monster limit removed
       const rowRules = rowIds.map(id => {
         const sourceId = useTransformedTarget && id === 1874 ? 1873 : id;
         const selected = row.targets.includes(sourceId);
@@ -2391,7 +2424,7 @@ SOFTWARE.
       const manualSplit = Boolean(row.splitBefore) && group.length > 0;
       const duplicateInGroup = groupMapIds.has(row.map.id);
       const hitsCapacity = group.length === capacity;
-      const hitsMonsterLimit = new Set([...monsters, ...rowIds]).size > 9999;
+      const hitsMonsterLimit = false; // Monster limit removed
       if (manualSplit || hitsCapacity || hitsMonsterLimit || conflicts || duplicateInGroup) {
         const prevName = profileLabel(groups.length);
         groups.push({name: prevName, segment: group, rulesById, splitReason: pendingSplitReason});
@@ -2402,7 +2435,7 @@ SOFTWARE.
             : conflicts
               ? "因怪物規則與前段不同而自動切分"
               : hitsMonsterLimit
-                ? "達單配置 9999 筆怪物規則上限"
+                ? "（怪物數量限制已移除）"
                 : `達每份配置上限（${capacity} 站）`;
         group = [];
         groupMapIds = new Set();
