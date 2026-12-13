@@ -1,1 +1,36 @@
-THE_CONTENT_HERE
+[
+  {
+    "id": "metadata",
+    "title": "Ragnarok Online World Map Database",
+    "description": "Complete RO map data organized by geopolitical regions and sub-areas",
+    "version": "1.0",
+    "source": "Compiled from iRO Wiki, RO321, FTH, RateMyServer and other community sources"
+  },
+  {
+    "id": "regions",
+    "米德加爾特王國": {
+      "id": "rune_midgarts",
+      "name_en": "Rune-Midgarts Kingdom",
+      "description": "The main kingdom in the world of Ragnarok, located in the southern part of the Midgard continent",
+      "areas": {
+        "普隆德拉": {
+          "id": "prontera",
+          "name_en": "Prontera",
+          "description": "Capital of Rune-Midgarts Kingdom",
+          "maps": [
+            {
+              "id": "prontera",
+              "name": "普隆德拉",
+              "type": "city"
+            },
+            {
+              "id": "prt_fild01",
+              "name": "普隆德拉原野01",
+              "type": "field"
+            }
+          ]
+        }
+      }
+    }
+  }
+]
